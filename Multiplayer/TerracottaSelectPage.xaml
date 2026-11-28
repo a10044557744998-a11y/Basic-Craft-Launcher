@@ -82,7 +82,7 @@
                     HorizontalAlignment="Center"
                     Visibility="Collapsed">
             <Image x:Name="ImgLogoDownload"
-                   Source="/Resources/Red_Glazed_Terracotta_JE1_BE1.png"
+                   Source="/Resources/Thanks/Red_Glazed_Terracotta_JE1_BE1.png"
                    Width="96" Height="96"
                    HorizontalAlignment="Center"
                    Margin="0,0,0,16"

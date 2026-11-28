@@ -21,6 +21,12 @@ namespace BclLauncher_Core
         {
             public List<string> Folders { get; set; } = new();
             public string Selected { get; set; } = "";
+
+            /// <summary>
+            /// 默认目录（启动器目录下的 .minecraft）是否已经并入过侧边栏。
+            /// 只迁移一次：之后用户手动把这一项移除掉，也尊重用户的选择，不再加回来。
+            /// </summary>
+            public bool DefaultMigrated { get; set; } = false;
         }
 
         private static readonly object _lock = new object();
@@ -49,19 +55,39 @@ namespace BclLauncher_Core
             get { lock (_lock) { return Data.Selected ?? ""; } }
         }
 
-        /// <summary>列表为空时补上默认目录（CWD / exe 目录下的 .minecraft），返回当前全部目录。</summary>
+        /// <summary>
+        /// 保证默认目录（启动器目录下的 .minecraft）在列表里、且列表不为空，返回当前全部目录。
+        /// 默认目录固定放在第一项（老配置升级时自动并入一次）。
+        /// </summary>
         public static List<string> EnsureDefaults()
         {
             lock (_lock)
             {
                 var m = Data;
+                var def = GameDirs.LegacyMcDir();   // 会在启动器目录下建出 .minecraft
+                bool dirty = false;
+
+                if (!m.DefaultMigrated)
+                {
+                    if (!m.Folders.Any(f => string.Equals(f, def, StringComparison.OrdinalIgnoreCase)))
+                        m.Folders.Insert(0, def);
+                    m.DefaultMigrated = true;
+                    dirty = true;
+                }
+
                 if (m.Folders.Count == 0)
                 {
-                    var def = GameDirs.LegacyMcDir();
                     m.Folders.Add(def);
-                    if (string.IsNullOrWhiteSpace(m.Selected)) m.Selected = def;
-                    SaveCore(m);
+                    dirty = true;
                 }
+
+                if (string.IsNullOrWhiteSpace(m.Selected))
+                {
+                    m.Selected = m.Folders[0];
+                    dirty = true;
+                }
+
+                if (dirty) SaveCore(m);
                 return m.Folders.ToList();
             }
         }

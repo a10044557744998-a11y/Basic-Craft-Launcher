@@ -24,7 +24,6 @@
 
   <ItemGroup>
     <None Remove="Resources\launcher_icon.png" />
-    <None Remove="Resources\Shiyuan.png" />
 
     <!-- 启动器界面字体（官网同款 阿里妈妈方圆体 VF）。
          以 Resource 嵌入，运行时用 new FontFamily(ttf 的 pack URI, "./#AlimamaFangYuanTi") 引用；
@@ -55,21 +54,21 @@
   <ItemGroup>
     <Resource Include="Resources\launcher_icon.png" />
     <Resource Include="Resources\launcher_icon.ico" />
-    <Resource Include="Resources\Red_Glazed_Terracotta_JE1_BE1.png" />
     <Resource Include="Resources\Diamond_Pickaxe.png" />
     <Resource Include="Resources\Obsidian.png" />
-    <Resource Include="Resources\Qingqing.jpg" />
-    <Resource Include="Resources\Shiyuan.png" />
     <!-- 原版游戏版本分类图标（正式版/预览版/远古版/愚人节版，取自 PCL2 同款方块图标） -->
     <Resource Include="Resources\Versions\Grass_Block.png" />
     <Resource Include="Resources\Versions\Impulse_Command_Block.png" />
     <Resource Include="Resources\Versions\Cobblestone.png" />
     <Resource Include="Resources\Versions\Block_of_Gold.png" />
-    <!-- 特别鸣谢头像：全部改为本地资源，运行时不联网（站点图标 + awa_Eric 的 SVG 头像） -->
+    <!-- 特别鸣谢头像：全部放在 Resources\Thanks 下，作为本地资源嵌入，运行时不联网
+         （站点图标 + awa_Eric 的 SVG 头像 + Qingqing / Shiyuan 的头像） -->
     <None Remove="Resources\Thanks\*.png" />
     <None Remove="Resources\Thanks\*.svg" />
+    <None Remove="Resources\Thanks\*.jpg" />
     <Resource Include="Resources\Thanks\*.png" />
     <Resource Include="Resources\Thanks\*.svg" />
+    <Resource Include="Resources\Thanks\*.jpg" />
   </ItemGroup>
 
   <ItemGroup>

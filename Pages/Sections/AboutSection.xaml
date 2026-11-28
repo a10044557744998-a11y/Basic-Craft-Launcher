@@ -24,7 +24,7 @@
                       <ColumnDefinition Width="48" />
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Qingqing.jpg" />
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/Qingqing.jpg" />
                     <StackPanel Grid.Column="1" Margin="12,0,0,0">
                       <TextBlock Text="Qingqing" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
                       <TextBlock Text="{DynamicResource MpAboutDeveloperDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
@@ -59,7 +59,7 @@
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Top">
                           <Ellipse Fill="#E8F2FE" />
-                          <Image Source="/Resources/Shiyuan.png" Width="40" Height="40" Stretch="UniformToFill">
+                          <Image Source="/Resources/Thanks/Shiyuan.png" Width="40" Height="40" Stretch="UniformToFill">
                             <Image.Clip>
                               <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
                             </Image.Clip>
@@ -165,7 +165,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Red_Glazed_Terracotta_JE1_BE1.png" />
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/Red_Glazed_Terracotta_JE1_BE1.png" />
                     <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
                       <TextBlock Text="{DynamicResource MpThanksTerracottaName}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
                       <TextBlock Text="{DynamicResource MpThanksTerracottaDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
