@@ -1,0 +1,227 @@
+<UserControl x:Class="BCL.Page.Sections.GameSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="720">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+    
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetGameLaunchOptions}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+    
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" MinWidth="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+    
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource SetVersionIsolation}" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CbVersionIsolation"
+                                              Style="{StaticResource AnimatedCombo}" Height="30" Margin="0,0,0,10"
+                                              SelectionChanged="GameSetting_Changed">
+                                        <ComboBoxItem Tag="关闭" Content="{DynamicResource SetVerIsoOff}" />
+                                        <ComboBoxItem Tag="隔离可安装 Mod 的版本" Content="{DynamicResource SetVerIsoMod}" />
+                                        <ComboBoxItem Tag="隔离非正式版" Content="{DynamicResource SetVerIsoNonRelease}" />
+                                        <ComboBoxItem Tag="隔离可安装 Mod 的版本与非正式版" Content="{DynamicResource SetVerIsoModNonRelease}" />
+                                        <ComboBoxItem Tag="隔离所有版本" Content="{DynamicResource SetVerIsoAll}" IsSelected="True" />
+                                    </ComboBox>
+    
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource SetWindowTitle}" Style="{StaticResource RowLabel}" />
+                                    <Grid Grid.Row="1" Grid.Column="1" Height="30" Margin="0,0,0,10">
+                                        <TextBox x:Name="TbWindowTitle" Style="{StaticResource AnimatedTextBox}"
+                                                 Height="30" VerticalContentAlignment="Center" Padding="8,0" Text=""
+                                                 TextChanged="GameSetting_TextChanged" />
+                                        <TextBlock Text="{DynamicResource SetDefaultPlaceholder}" Foreground="{DynamicResource ThemeTextSecondary}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=TbWindowTitle}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+    
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource SetCustomInfo}" Style="{StaticResource RowLabel}" />
+                                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="TbCustomInfo"
+                                             Style="{StaticResource AnimatedTextBox}" Height="30" Margin="0,0,0,10"
+                                             VerticalContentAlignment="Center" Padding="8,0" Text="BCL"
+                                             TextChanged="GameSetting_TextChanged" />
+    
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource SetLauncherVisibility}" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Row="3" Grid.Column="1" x:Name="CbLauncherVisibility"
+                                              Style="{StaticResource AnimatedCombo}" Height="30" Margin="0,0,0,10"
+                                              SelectionChanged="GameSetting_Changed">
+                                        <ComboBoxItem Tag="游戏启动后立即关闭" Content="{DynamicResource SetVisClose}" />
+                                        <ComboBoxItem Tag="游戏启动后隐藏，游戏退出后自动关闭" Content="{DynamicResource SetVisHideClose}" />
+                                        <ComboBoxItem Tag="游戏启动后隐藏，游戏退出后重新打开" Content="{DynamicResource SetVisHideReopen}" />
+                                        <ComboBoxItem Tag="游戏启动后最小化" Content="{DynamicResource SetVisMinimize}" />
+                                        <ComboBoxItem Tag="游戏启动后仍保持不变" Content="{DynamicResource SetVisKeep}" IsSelected="True" />
+                                    </ComboBox>
+    
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource SetProcessPriority}" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Row="4" Grid.Column="1" x:Name="CbProcessPriority"
+                                              Style="{StaticResource AnimatedCombo}" Height="30" Margin="0,0,0,10"
+                                              SelectionChanged="GameSetting_Changed">
+                                        <ComboBoxItem Tag="低" Content="{DynamicResource SetPrioLow}" />
+                                        <ComboBoxItem Tag="低于正常" Content="{DynamicResource SetPrioBelowNormal}" />
+                                        <ComboBoxItem Tag="中（平衡）" Content="{DynamicResource SetPrioNormal}" IsSelected="True" />
+                                        <ComboBoxItem Tag="高于正常" Content="{DynamicResource SetPrioAboveNormal}" />
+                                        <ComboBoxItem Tag="高" Content="{DynamicResource SetPrioHigh}" />
+                                        <ComboBoxItem Tag="实时" Content="{DynamicResource SetPrioRealtime}" />
+                                    </ComboBox>
+    
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="{DynamicResource SetWindowSize}" Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="CbWindowSize"
+                                              Style="{StaticResource AnimatedCombo}" Height="30" Margin="0,0,0,10"
+                                              SelectionChanged="GameSetting_Changed">
+                                        <ComboBoxItem Tag="全屏" Content="{DynamicResource SetWinFullscreen}" />
+                                        <ComboBoxItem Tag="默认" Content="{DynamicResource SetWinDefault}" IsSelected="True" />
+                                        <ComboBoxItem Tag="与启动器尺寸一致" Content="{DynamicResource SetWinMatchLauncher}" />
+                                        <ComboBoxItem Tag="自定义尺寸" Content="{DynamicResource SetWinCustom}" />
+                                        <ComboBoxItem Tag="最大化" Content="{DynamicResource SetWinMaximized}" />
+                                    </ComboBox>
+    
+                                    <Grid Grid.Row="6" Grid.Column="1" x:Name="CustomSizeRow" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Grid.Column="0" x:Name="TbGameWidth"
+                                                 Style="{StaticResource AnimatedTextBox}" Height="30"
+                                                 VerticalContentAlignment="Center" Padding="8,0" Text="1280"
+                                                 TextChanged="TbGameWidth_TextChanged" />
+                                        <TextBlock Grid.Column="1" Text="×" FontSize="16" Foreground="{DynamicResource ThemeTextPrimary}"
+                                                   VerticalAlignment="Center" Margin="10,0,10,0" />
+                                        <TextBox Grid.Column="2" x:Name="TbGameHeight"
+                                                 Style="{StaticResource AnimatedTextBox}" Height="30"
+                                                 VerticalContentAlignment="Center" Padding="8,0" Text="720"
+                                                 TextChanged="TbGameHeight_TextChanged" />
+                                    </Grid>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+    
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetJavaSettings}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+    
+                                <RadioButton x:Name="RbJavaAuto" Content="{DynamicResource SetJavaAuto}"
+                                             GroupName="JavaMode" IsChecked="True"
+                                             FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0,0,0,10"
+                                             HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                             Checked="JavaMode_Changed" />
+    
+                                <RadioButton x:Name="RbJavaManual" Content="{DynamicResource SetJavaManual}"
+                                             GroupName="JavaMode"
+                                             FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0,0,0,10"
+                                             HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                             Checked="JavaMode_Changed" />
+    
+                                <Grid Margin="20,0,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" x:Name="CbJavaList"
+                                              Style="{StaticResource AnimatedCombo}"
+                                              Height="30" IsEnabled="False"
+                                              SelectionChanged="CbJavaList_SelectionChanged" />
+                                    <Button Grid.Column="1" Content="↻" Width="32" Height="30"
+                                            Margin="6,0,0,0" FontSize="14" Cursor="Hand"
+                                            ToolTip="{DynamicResource SetJavaRescan}" Click="BtnRefreshJava_Click" />
+                                </Grid>
+    
+                                <TextBlock x:Name="TbJavaInfo" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                           Margin="20,8,0,0" TextWrapping="Wrap"
+                                           Text="{DynamicResource SetJavaAutoTip}" />
+                            </StackPanel>
+                        </Border>
+    
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetMemoryAlloc}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+    
+                                <RadioButton x:Name="RbMemoryAuto" Content="{DynamicResource SetMemoryAuto}"
+                                             GroupName="MemoryMode" IsChecked="True"
+                                             FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}" Margin="0,0,0,10"
+                                             HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                             Checked="MemoryMode_Changed" />
+    
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton Grid.Column="0" x:Name="RbMemoryCustom" Content="{DynamicResource SetMemoryCustom}"
+                                                 GroupName="MemoryMode"
+                                                 FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                                 VerticalAlignment="Center"
+                                                 HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                                 Checked="MemoryMode_Changed" />
+                                    <Slider Grid.Column="1" x:Name="SldMemory" Margin="24,0,0,0"
+                                            Minimum="512" Maximum="16384" Value="2048"
+                                            IsEnabled="False" VerticalAlignment="Center"
+                                            Foreground="{DynamicResource ThemeAccent}"
+                                            ValueChanged="SldMemory_ValueChanged" />
+                                </Grid>
+    
+                                <CheckBox x:Name="ChkMemoryOptimize" Content="{DynamicResource SetMemoryOptimize}"
+                                          IsChecked="True" FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                          Margin="0,10,0,0" HorizontalAlignment="Left" HorizontalContentAlignment="Left"
+                                          Checked="ChkMemoryOptimize_Changed" Unchecked="ChkMemoryOptimize_Changed" />
+    
+                                <Grid Margin="0,18,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetMemoryUsedLabel}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" />
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource SetMemoryGameAlloc}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" />
+                                </Grid>
+    
+                                <Grid Height="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="ColUsed"      Width="89*" />
+                                        <ColumnDefinition x:Name="ColAllocated" Width="11*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{DynamicResource ThemeAccent}" CornerRadius="3,0,0,3" />
+                                    <Border Grid.Column="1" Background="#BBDEFB" CornerRadius="0,3,3,0" />
+                                </Grid>
+    
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" x:Name="TbMemoryUsed" Text="— / —" FontSize="14" Foreground="{DynamicResource ThemeTextPrimary}" />
+                                    <TextBlock Grid.Column="1" x:Name="TbMemoryAllocated" Text="2.0 GB" FontSize="14" Foreground="{DynamicResource ThemeTextPrimary}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+</UserControl>

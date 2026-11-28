@@ -1,0 +1,403 @@
+<Window x:Class="BCL.MainWindow"
+        FontFamily="{DynamicResource AppFont}"
+        FontWeight="{DynamicResource AppFontWeight}"
+        Closing="Window_Closing"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:BclLauncher_Core"
+        xmlns:ctrl="clr-namespace:BCL.Controls"
+        ResizeMode="CanResize"
+        Width="1020" Height="660"
+        MinWidth="800" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ThemeCardBg}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome ResizeBorderThickness="6" CaptionHeight="0" GlassFrameThickness="0" CornerRadius="16" />
+    </WindowChrome.WindowChrome>
+
+    <!-- 任务栏图标进度条：下载进行中由代码设 Normal + ProgressValue，结束回 None -->
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo ProgressState="None" ProgressValue="0" />
+    </Window.TaskbarItemInfo>
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="DialogShadow" Color="#000000" Opacity="0.4" BlurRadius="12" />
+
+        <!-- 窗口控制按钮：三级视觉层次 ——
+             未登录文本（安静）/ 最小化（中性灰 hover）/ 关闭（红色 hover）。
+             两者用完全相同的模板结构与占位尺寸，只靠底色分层；
+             原先最小化 hover 是 25% 半透明淡蓝、关闭是实心红，一个看得见一个看不见，
+             属于「半做不做」，现改为两者皆为实心底色，层次才立得住。 -->
+        <Style x:Key="BCLWindowBtn" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#1976D2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Brd" Background="{TemplateBinding Background}" CornerRadius="6" Margin="2,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#E5E7EB" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#D1D5DB" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BCLCloseBtn" TargetType="Button" BasedOn="{StaticResource BCLWindowBtn}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Brd" Background="{TemplateBinding Background}" CornerRadius="6" Margin="2,4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#E81123" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#C50F1F" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Frame">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="NavigationUIVisibility" Value="Hidden" />
+        </Style>
+
+        <!-- 导航项：扁平三级状态 —— 默认灰 / hover 深灰 / 选中蓝+加粗+细下划线。
+             （原先 hover 也用蓝色，和选中态撞色，看不出当前在哪一页） -->
+        <Style x:Key="MainTabButton" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondary}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Height="52" VerticalAlignment="Center">
+                            <Border x:Name="Bd" Background="Transparent" Padding="18,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="Underline" Height="2" VerticalAlignment="Bottom"
+                                    Background="{DynamicResource ThemeAccent}" Opacity="0" Margin="18,0" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Underline" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccent}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Storyboard x:Key="WindowOpenAnim">
+            <DoubleAnimation Storyboard.TargetName="AnimateScale" Storyboard.TargetProperty="ScaleX"
+                             From="0.96" To="1.0" Duration="0:0:0.18">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="AnimateScale" Storyboard.TargetProperty="ScaleY"
+                             From="0.96" To="1.0" Duration="0:0:0.18">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="MainRootBorder" Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.15">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <Storyboard x:Key="WindowCloseAnim">
+            <DoubleAnimation Storyboard.TargetName="AnimateScale" Storyboard.TargetProperty="ScaleX"
+                             From="1" To="0.96" Duration="0:0:0.14">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="AnimateScale" Storyboard.TargetProperty="ScaleY"
+                             From="1" To="0.96" Duration="0:0:0.14">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="MainRootBorder" Storyboard.TargetProperty="Opacity"
+                             From="1" To="0" Duration="0:0:0.12">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource ThemeWindowBg}">
+        <Grid RenderTransformOrigin="0.5,0">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="AnimateScale" ScaleX="0.96" ScaleY="0.96" />
+            </Grid.RenderTransform>
+
+            <Border x:Name="MainRootBorder"
+                    CornerRadius="16"
+                    Background="{DynamicResource ThemeWindowBg}"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    Opacity="0"
+                    ClipToBounds="True">
+                <Grid x:Name="RootGrid" Background="{DynamicResource ThemePageBg}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="52" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- ★ 标题栏（3 列布局，导航栏真正视觉居中）
+                         扁平化：去掉 #D6F5FF 色块与半透明胶囊，改为纯白底 + 1px 分隔线，
+                         层级靠字重/颜色区分，不再用色块堆叠（原先是典型的"AI 卡片风"）。 -->
+                    <Grid Grid.Row="0" Background="{DynamicResource ThemeTitleBarBg}"
+                          TextElement.FontSize="13"
+                          Margin="0,0,0,-1"
+                          PreviewMouseLeftButtonDown="TitleBarDrag_PreviewMouseLeftButtonDown"
+                          WindowChrome.IsHitTestVisibleInChrome="True">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="180" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" MinWidth="180" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 底部分隔线：Grid 不支持 BorderBrush，单独画一条横跨 3 列。
+                             ZIndex 必须低于导航(10)，否则会盖住选中项的下划线。 -->
+                        <Border Height="1" VerticalAlignment="Bottom"
+                                Background="{DynamicResource ThemeBorder}"
+                                Grid.Column="0" Grid.ColumnSpan="3"
+                                Panel.ZIndex="5" />
+
+                        <!-- 左列：BCL 标题 -->
+                        <TextBlock Grid.Column="0" Text="BCL" Foreground="{DynamicResource ThemeTextPrimary}"
+                                   FontWeight="Bold" Margin="14,0,0,0"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+                        <!-- 中列：导航栏（无胶囊底，直接文字 + 选中下划线） -->
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Panel.ZIndex="10"
+                                    WindowChrome.IsHitTestVisibleInChrome="True">
+                            <RadioButton x:Name="TabHome"
+                                         Style="{StaticResource MainTabButton}"
+                                         Tag="Page/HomePage.xaml"
+                                         IsChecked="True"
+                                         Checked="MainTab_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctrl:Icon Kind="house" Size="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource TabHome}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="TabDownload"
+                                         Style="{StaticResource MainTabButton}"
+                                         Tag="page/DownloadPage.xaml"
+                                         Checked="MainTab_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctrl:Icon Kind="download" Size="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource TabDownload}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="TabOnline"
+                                         Style="{StaticResource MainTabButton}"
+                                         Tag="page/TerracottaSelectPage.xaml"
+                                         Checked="MainTab_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctrl:Icon Kind="users" Size="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource TabOnline}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="TabSettings"
+                                         Style="{StaticResource MainTabButton}"
+                                         Tag="page/SettingsPage.xaml"
+                                         Checked="MainTab_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctrl:Icon Kind="gear" Size="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource TabSettings}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="TabMore"
+                                         Style="{StaticResource MainTabButton}"
+                                         Tag="page/MorePage.xaml"
+                                         Checked="MainTab_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <ctrl:Icon Kind="ellipsis" Size="15" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{DynamicResource TabMore}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <!-- 右列：账户 + 窗口按钮
+                             Margin 右侧 14 与左列 BCL 的 Margin="14,0,0,0" 对齐同一层级：
+                             原先右侧为 0，按钮盒(38 宽)贴死容器边 → 成了启动器里最外层的元素。
+                             图标本身比按钮盒小(10 vs 38)，所以盒对齐到容器内边距线后，
+                             ✕/− 的视觉边缘自然再往里退一档，正好留出呼吸感。 -->
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,14,0"
+                                    Panel.ZIndex="20"
+                                    WindowChrome.IsHitTestVisibleInChrome="True">
+
+                            <Border x:Name="UserButtonBorder"
+                                    Background="Transparent" CornerRadius="6"
+                                    Padding="6,3" Margin="0,0,6,0"
+                                    MaxWidth="200"
+                                    VerticalAlignment="Center">
+                                <Button x:Name="UserButton" Click="UserButton_Click"
+                                        Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image x:Name="UserAvatar" Width="18" Height="18" Margin="0,0,5,0" Stretch="Uniform" />
+                                        <TextBlock x:Name="UserNameText" Text="{DynamicResource UserNotLoggedIn}"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource ThemeTextPrimary}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </Border>
+
+                            <!-- 窗口按钮图标用等粗描边 Path，不用文字符号：
+                                 ✕(U+2715) 不在 Microsoft YaHei UI 也不在 Segoe UI 中，
+                                 WPF 会把它回退到 Segoe UI Symbol；而 −(U+2212) 留在 YaHei。
+                                 结果同一个标题栏两个符号来自两套字体，放大后笔画粗细明显不是一套。
+                                 改为矢量绘制：两键描边粗细/尺寸完全一致，且不再依赖任何字体覆盖。 -->
+                            <Button x:Name="BtnMin" Width="38" Height="26"
+                                    Style="{StaticResource BCLWindowBtn}"
+                                    VerticalAlignment="Center"
+                                    Click="BtnMin_Click">
+                                <ctrl:Icon Kind="minus" Size="11" />
+                            </Button>
+                            <Button x:Name="BtnClose" Width="38" Height="26"
+                                    Style="{StaticResource BCLCloseBtn}"
+                                    VerticalAlignment="Center"
+                                    Click="BtnClose_Click">
+                                <ctrl:Icon Kind="xmark" Size="11" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 内容区：AnimatedFrame 统一接管所有页面切换动画
+                         （frame.Navigate / NavigationService.Navigate / Content 赋值 三条路径全覆盖） -->
+                    <Grid Grid.Row="1" Background="Transparent">
+                        <ui:AnimatedFrame x:Name="ContentFrame"
+                                          NavigationUIVisibility="Hidden" />
+
+                        <!-- ===== 右下角圆形下载按钮：有下载任务滑入，全部结束滑出；
+                             外圈 = 聚合进度环，点击打开下载管理页 ===== -->
+                        <Grid x:Name="DownloadFloatPanel"
+                              Panel.ZIndex="998"
+                              Width="56" Height="56"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              Margin="0,0,16,16"
+                              Visibility="Collapsed" Opacity="0"
+                              Cursor="Hand"
+                              MouseLeftButtonUp="DownloadFloatPanel_Click">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="DownloadFloatShift" Y="64" />
+                            </Grid.RenderTransform>
+
+                            <!-- 外圈底环 -->
+                            <Ellipse Width="56" Height="56"
+                                     Stroke="#E5E7EB" StrokeThickness="3" />
+
+                            <!-- 外圈进度环：StrokeDashArray 单位 = StrokeThickness 倍数，由代码按进度写；
+                                 -90° 让起点在 12 点方向顺时针增长 -->
+                            <Ellipse x:Name="DownloadFloatRing"
+                                     Width="56" Height="56"
+                                     Stroke="#1976D2" StrokeThickness="3"
+                                     StrokeDashArray="0 1000"
+                                     StrokeDashCap="Round"
+                                     RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- 白底圆 + 阴影 -->
+                            <Ellipse Width="44" Height="44" Fill="#FFFFFF">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#0F172A" BlurRadius="10" ShadowDepth="2"
+                                                      Direction="270" Opacity="0.18" />
+                                </Ellipse.Effect>
+                            </Ellipse>
+
+                            <!-- 下载图标 -->
+                            <TextBlock Text="⬇" FontSize="20" Foreground="{DynamicResource ThemeAccent}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <!-- 右上角角标：单任务=百分比，多任务=任务数 -->
+                            <Border x:Name="DownloadFloatBadge"
+                                    CornerRadius="9" Background="{DynamicResource ThemeAccent}"
+                                    Padding="5,1" MinWidth="18" Height="18"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Margin="0,-2,-2,0"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="DownloadFloatCount"
+                                           Text="" FontSize="9" FontWeight="SemiBold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="DialogOverlay" Visibility="Collapsed" Background="#80000000" Panel.ZIndex="9999">
+                            <Border x:Name="DialogPanel" Width="480" Height="260" Background="White"
+                                    CornerRadius="16" ClipToBounds="True"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Effect="{StaticResource DialogShadow}"
+                                    RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform>
+                                    <ScaleTransform />
+                                </Border.RenderTransform>
+                                <Grid Margin="24">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock x:Name="DialogTitle" Grid.Row="0" FontSize="24" Foreground="{DynamicResource ThemeAccent}" FontWeight="SemiBold" Text="{DynamicResource CommonPrompt}" />
+                                    <Border Grid.Row="0" Margin="0,30,0,12" Height="2" Background="{DynamicResource ThemeAccent}" />
+                                    <TextBlock x:Name="DialogMessage" Grid.Row="1" FontSize="14" Foreground="#333333" TextWrapping="Wrap" />
+                                    <Button x:Name="DialogBtnOk" Grid.Row="2" Width="80" Height="34" HorizontalAlignment="Right" Content="{DynamicResource CommonConfirm}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

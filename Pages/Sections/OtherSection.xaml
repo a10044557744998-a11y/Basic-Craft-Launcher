@@ -1,0 +1,91 @@
+<UserControl x:Class="BCL.Page.Sections.OtherSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="720">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+    
+                        <TextBlock Text="{DynamicResource NavOther}" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ThemeTextPrimary}" Margin="2,0,0,14" />
+    
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetLanguage}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+    
+                                <TextBlock Text="{DynamicResource SetUiLanguage}"
+                                           FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                           Margin="0,0,0,6" />
+                                <ComboBox x:Name="CbLanguage"
+                                          Style="{StaticResource AnimatedCombo}"
+                                          Height="30" Margin="0,0,0,10"
+                                          SelectionChanged="Language_Changed">
+                                    <ComboBoxItem Content="{DynamicResource SetLangChinese}" />
+                                    <ComboBoxItem Content="{DynamicResource SetLangEnglish}" />
+                                </ComboBox>
+    
+                                <TextBlock FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Text="{DynamicResource SetLangTip}" />
+                            </StackPanel>
+                        </Border>
+    
+                        <Border Style="{StaticResource SettingCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetCommunity}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+    
+                                <TextBlock Text="{DynamicResource SetFileNameFormat}"
+                                           FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                           Margin="0,0,0,6" />
+                                <ComboBox x:Name="CbModFileNameFormat"
+                                          Style="{StaticResource AnimatedCombo}"
+                                          Height="30" Margin="0,0,0,14"
+                                          SelectionChanged="ModSetting_Changed">
+                                    <ComboBoxItem Content="【机械动力】create-1.21.1-6.0.4" />
+                                    <ComboBoxItem Content="[机械动力] create-1.21.1-6.0.4" />
+                                    <ComboBoxItem Content="机械动力-create-1.21.1-6.0.4" />
+                                    <ComboBoxItem Content="create-1.21.1-6.0.4-机械动力" />
+                                    <ComboBoxItem Content="create-1.21.1-6.0.4" />
+                                </ComboBox>
+    
+                                <TextBlock Text="{DynamicResource SetModManageStyle}"
+                                           FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                           Margin="0,0,0,6" />
+                                <ComboBox x:Name="CbModManageStyle"
+                                          Style="{StaticResource AnimatedCombo}"
+                                          Height="30" Margin="0,0,0,10"
+                                          SelectionChanged="ModSetting_Changed">
+                                    <ComboBoxItem Content="{DynamicResource SetModStyle1}" />
+                                    <ComboBoxItem Content="{DynamicResource SetModStyle2}" />
+                                    <ComboBoxItem Content="{DynamicResource SetModStyle3}" />
+                                    <ComboBoxItem Content="{DynamicResource SetModStyle4}" />
+                                </ComboBox>
+    
+                                <Border Background="#F1F5F9" CornerRadius="6"
+                                        Padding="10,8" Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource SetPreview}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" />
+                                        <TextBlock x:Name="TbModPreview"
+                                                   FontSize="12" Foreground="{DynamicResource ThemeAccent}"
+                                                   FontFamily="Consolas"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,4,0,0"
+                                                   Text="【机械动力】create-1.21.1-6.0.4" />
+                                    </StackPanel>
+                                </Border>
+    
+                                <TextBlock FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                           Margin="0,12,0,0" TextWrapping="Wrap"
+                                           Text="{DynamicResource SetCommunityTip}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+    </ScrollViewer>
+</UserControl>

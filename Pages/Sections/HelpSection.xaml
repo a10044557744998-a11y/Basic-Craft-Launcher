@@ -1,0 +1,164 @@
+<UserControl x:Class="BCL.Page.Sections.HelpSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:svgc="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="720">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource MpNavHelp}" Style="{StaticResource PageTitle}" Margin="0,0,0,8" />
+              <Border Name="HelpSearchBorder" Background="{DynamicResource ThemeCardBg}" CornerRadius="10" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1" Padding="14,10" Margin="0,0,0,16">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <ctrl:Icon Kind="magnifier" Size="14" Margin="0,0,10,0" VerticalAlignment="Center" IconBrush="{DynamicResource ThemeTextSecondary}" />
+                  <TextBox Name="TbHelpSearch" Grid.Column="1" Background="#00FFFFFF" BorderThickness="0" FontSize="13" VerticalContentAlignment="Center" Padding="0" TextChanged="TbHelpSearch_TextChanged" />
+                </Grid>
+              </Border>
+              <TextBlock Name="TbHelpNoResult" Text="{DynamicResource MpHNoResult}" FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}" HorizontalAlignment="Center" Margin="0,20,0,0" Visibility="Collapsed" />
+              <Expander Name="ExpHelpGuide" Style="{StaticResource HelpCard}" Header="{DynamicResource MpHGuide}">
+                <StackPanel Margin="6,6,0,0">
+                  <Button Style="{StaticResource HelpLinkBtn}" Click="BtnHelpMinecraftTutorial_Click">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ctrl:AvatarImage Grid.Column="0" Size="36" Margin="0,0,12,0" VerticalAlignment="Top" Source="https://favicon.im/zh.minecraft.wiki?size=128" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource MpHMcTutorialTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                        <TextBlock Text="{DynamicResource MpHMcTutorialDesc}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </StackPanel>
+              </Expander>
+              <Expander Name="ExpHelpMinecraft" Style="{StaticResource HelpCard}" Header="{DynamicResource MpHMcSection}">
+                <StackPanel Margin="6,6,0,0">
+                  <Button Style="{StaticResource HelpLinkBtn}" Click="BtnHelpMinecraftOfficial_Click">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ctrl:AvatarImage Grid.Column="0" Size="36" Margin="0,0,12,0" VerticalAlignment="Top" Source="https://favicon.im/minecraft.net?size=128" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource MpHMcOfficialTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                        <TextBlock Text="{DynamicResource MpHMcOfficialDesc}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                  <Button Style="{StaticResource HelpLinkBtn}" Margin="0,6,0,0" Click="BtnHelpMinecraftCn_Click">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ctrl:AvatarImage Grid.Column="0" Size="36" Margin="0,0,12,0" VerticalAlignment="Top" Source="https://favicon.im/minecraft.net?size=128" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource MpHMcCnTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                        <TextBlock Text="{DynamicResource MpHMcCnDesc}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </StackPanel>
+              </Expander>
+              <Expander Name="ExpHelpWiki" Style="{StaticResource HelpCard}" Header="{DynamicResource MpHWikiSection}">
+                <StackPanel Margin="6,6,0,0">
+                  <Button Style="{StaticResource HelpLinkBtn}" Click="BtnHelpMinecraftWiki_Click">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ctrl:AvatarImage Grid.Column="0" Size="36" Margin="0,0,12,0" VerticalAlignment="Top" Source="https://favicon.im/zh.minecraft.wiki?size=128" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Minecraft Wiki" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                        <TextBlock Text="{DynamicResource MpHWikiDesc}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </StackPanel>
+              </Expander>
+              <Expander Name="ExpHelpLauncher" Style="{StaticResource HelpCard}" Header="{DynamicResource MpHLauncherSection}">
+                <StackPanel Margin="6,6,0,0">
+                  <TextBlock Text="{DynamicResource MpHLauncherSelectVersion}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,2,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{DynamicResource MpHLauncherSelectVersionBody1}" />
+                    <LineBreak />
+                    <Run Text="{DynamicResource MpHLauncherSelectVersionBody2}" />
+                  </TextBlock>
+                  <TextBlock Text="{DynamicResource MpHLauncherJava}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{DynamicResource MpHLauncherJavaBody1}" />
+                    <LineBreak />
+                    <Run Text="{DynamicResource MpHLauncherJavaBody2}" />
+                  </TextBlock>
+                  <TextBlock Text="{DynamicResource MpHLauncherMemory}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{DynamicResource MpHLauncherMemoryBody1}" />
+                    <LineBreak />
+                    <Run Text="{DynamicResource MpHLauncherMemoryBody2}" />
+                  </TextBlock>
+                  <TextBlock Text="{DynamicResource MpHLauncherFail}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{DynamicResource MpHLauncherFailBody1}" />
+                    <LineBreak />
+                    <Run Text="{DynamicResource MpHLauncherFailBody2}" />
+                    <LineBreak />
+                    <Run Text="{DynamicResource MpHLauncherFailBody3}" />
+                  </TextBlock>
+
+                  <!-- ===== 功能总览（启动器已有功能全覆盖） ===== -->
+                  <TextBlock Text="{DynamicResource MpHFeatAccount}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatAccountBody}" />
+
+                  <TextBlock Text="{DynamicResource MpHFeatMicrosoft}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatMicrosoftBody}" />
+                  <Button Style="{StaticResource HelpLinkBtn}" Margin="0,2,0,0" Click="BtnHelpMsAppReg_Click">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ctrl:AvatarImage Grid.Column="0" Size="36" Margin="0,0,12,0" VerticalAlignment="Top" Source="https://favicon.im/aka.ms?size=128" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource MpHFeatMsLink}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                        <TextBlock Text="https://aka.ms/AppRegInfo" FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+
+                  <TextBlock Text="{DynamicResource MpHFeatDownload}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatDownloadBody}" />
+
+                  <TextBlock Text="{DynamicResource MpHFeatTerracotta}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatTerracottaBody}" />
+
+                  <TextBlock Text="{DynamicResource MpHFeatPersonalize}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatPersonalizeBody}" />
+
+                  <TextBlock Text="{DynamicResource MpHFeatGameSet}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatGameSetBody}" />
+
+                  <TextBlock Text="{DynamicResource MpHFeatMisc}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,14,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}" Text="{DynamicResource MpHFeatMiscBody}" />
+                </StackPanel>
+              </Expander>
+              <Expander Name="ExpHelpPersonalize" Style="{StaticResource HelpCard}" Header="{DynamicResource MpHPersonalizeSection}">
+                <StackPanel Margin="6,6,0,0">
+                  <!-- 账户 / 多账户主题已并入「启动器」卡片的功能总览（MpHFeatAccountBody），
+                       这里只保留配置文件细节，避免同文两处 -->
+                  <TextBlock Text="{DynamicResource MpHPersonalizeConfig}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" Margin="0,2,0,6" />
+                  <TextBlock Style="{StaticResource BodyText}">
+                    <Run Text="{DynamicResource MpHPersonalizeConfigBody1}" /> <Run FontFamily="Consolas" Foreground="{DynamicResource ThemeAccent}" Text="accounts.lg" /><LineBreak /><Run Text="{DynamicResource MpHPersonalizeConfigBody2}" /> <Run FontFamily="Consolas" Foreground="{DynamicResource ThemeAccent}" Text="bcl_config.json" /><LineBreak /><Run Text="{DynamicResource MpHPersonalizeConfigBody3}" /></TextBlock>
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+    </ScrollViewer>
+</UserControl>

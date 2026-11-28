@@ -1,0 +1,38 @@
+<UserControl x:Class="BCL.Page.Sections.ConsoleSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:svgc="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="720">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Text="{DynamicResource MpNavConsole}" Style="{StaticResource PageTitle}" Margin="0,0,0,8" />
+        <Border Grid.Row="1" Background="#0F172A" CornerRadius="10" BorderBrush="#1E293B" BorderThickness="1">
+            <TextBox Name="TbConsole" Background="#00FFFFFF" Foreground="#E2E8F0" BorderThickness="0" FontFamily="Consolas" FontSize="12" IsReadOnly="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="14" AcceptsReturn="True" />
+        </Border>
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <CheckBox Name="ChkAutoScroll" Grid.Column="0" Content="{DynamicResource ConsoleAutoScroll}" IsChecked="True" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" VerticalAlignment="Center" Margin="0,0,14,0" />
+            <CheckBox Name="ChkAutoOpenConsole" Grid.Column="1" Content="{DynamicResource MpConsoleAutoOpen}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" VerticalAlignment="Center" Checked="ChkAutoOpenConsole_Changed" Unchecked="ChkAutoOpenConsole_Changed" />
+            <Button Grid.Column="3" Content="{DynamicResource MpConsoleNewWindow}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Margin="0,0,8,0" Click="BtnOpenNewWindow_Click" />
+            <Button Grid.Column="4" Content="{DynamicResource ConsoleCopyAll}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Margin="0,0,8,0" Click="BtnCopyLog_Click" />
+            <Button Grid.Column="5" Content="{DynamicResource ConsoleExport}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Margin="0,0,8,0" Click="BtnExportLog_Click" />
+            <Button Grid.Column="6" Content="{DynamicResource ConsoleClear}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnClearLog_Click" />
+        </Grid>
+    </Grid>
+</UserControl>

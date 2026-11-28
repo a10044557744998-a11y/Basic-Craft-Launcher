@@ -1,0 +1,155 @@
+<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ctrl="clr-namespace:BCL.Controls"
+      x:Class="BCL.Multiplayer.TerracottaSelectPage"
+      Title="TerracottaSelect">
+    <Page.Resources>
+        <Style x:Key="RoomCardBtn" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="MinWidth" Value="420" />
+            <Setter Property="Height" Value="92" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Background" Value="#E6FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CardRoot" CornerRadius="14" Background="{TemplateBinding Background}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.07" Color="#000000" />
+                            </Border.Effect>
+                            <Grid>
+                                <Border x:Name="GlowRing" CornerRadius="14" BorderBrush="#1976D2" BorderThickness="0" Opacity="0" />
+                                <ContentPresenter Margin="24,0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardRoot" Property="Background" Value="#F0F8FFFF" />
+                                <Setter TargetName="GlowRing" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="GlowRing" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardRoot" Property="Background" Value="#E0F0FCFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <Grid Background="Transparent" Margin="40">
+        <StackPanel x:Name="PanelRoomSelect" VerticalAlignment="Center">
+
+            <!-- 陶瓦核心状态条已移除（2026-10-01）：未安装时下载面板本就提供下载入口，
+                 "重新下载"对没下过核心的用户是误导。 -->
+
+            <Button x:Name="BtnCreateRoom" Style="{StaticResource RoomCardBtn}" Margin="0 0 0 22" Click="BtnCreateRoom_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:Icon Kind="server" Size="28" IconBrush="{DynamicResource ThemeAccent}" VerticalAlignment="Center" Margin="0 0 20 0" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="22" Foreground="#222222" Text="{DynamicResource TsCreateRoom}" />
+                        <TextBlock FontSize="14" Foreground="#707882" Margin="0,4,0,0" Text="{DynamicResource TsCreateRoomDesc}" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+
+            <Button x:Name="BtnJoinRoom" Style="{StaticResource RoomCardBtn}" Click="BtnJoinRoom_Click">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:Icon Kind="users" Size="28" IconBrush="{DynamicResource ThemeAccent}" VerticalAlignment="Center" Margin="0 0 20 0" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="22" Foreground="#222222" Text="{DynamicResource TsJoinRoom}" />
+                        <TextBlock FontSize="14" Foreground="#707882" Margin="0,4,0,0" Text="{DynamicResource TsJoinRoomDesc}" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </StackPanel>
+
+        <StackPanel x:Name="PanelDownload"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Visibility="Collapsed">
+            <Image x:Name="ImgLogoDownload"
+                   Source="/Resources/Red_Glazed_Terracotta_JE1_BE1.png"
+                   Width="96" Height="96"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,16"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+
+            <TextBlock Text="{DynamicResource TsNotFound}"
+                       FontSize="20"
+                       Foreground="#333333"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{DynamicResource TsDownloadHint}"
+                       FontSize="13"
+                       Foreground="#888888"
+                       Margin="0,10,0,18"
+                       HorizontalAlignment="Center" />
+            <Button x:Name="BtnDownload"
+                    Content="{DynamicResource TsDownload}"
+                    Width="200"
+                    Height="44"
+                    FontSize="15"
+                    Background="{DynamicResource ThemeCardBg}"
+                    Foreground="{DynamicResource ThemeAccent}"
+                    BorderBrush="#1976D2"
+                    BorderThickness="1"
+                    HorizontalAlignment="Center"
+                    Click="BtnDownload_Click" />
+
+            <StackPanel x:Name="TbGithubTip" Orientation="Horizontal"
+                       HorizontalAlignment="Center" Margin="0,8,0,0" Visibility="Collapsed">
+                <ctrl:Icon Kind="lightbulb" Size="12" IconBrush="#AAAAAA"
+                           VerticalAlignment="Center" Margin="0,0,5,0" />
+                <TextBlock Text="{DynamicResource TsGithubTip}" FontSize="11"
+                           Foreground="#AAAAAA" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border x:Name="PbDownload"
+                    Width="300" Height="8"
+                    Margin="0,20,0,0"
+                    CornerRadius="4"
+                    Background="#E0E0E0"
+                    Visibility="Collapsed"
+                    HorizontalAlignment="Center">
+                <Grid>
+                    <Border x:Name="PbFill"
+                            CornerRadius="4"
+                            Background="{DynamicResource ThemeAccent}"
+                            HorizontalAlignment="Left"
+                            Width="0" />
+                </Grid>
+            </Border>
+
+            <TextBlock x:Name="TbDownloadTip"
+                       FontSize="12"
+                       Foreground="#888888"
+                       Margin="0,12,0,0"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       MaxWidth="360"
+                       TextAlignment="Center" />
+        </StackPanel>
+        </Grid>
+
+        <!-- 底部署名：陶瓦联机提供支持（多语言 key: TsPoweredBy），贴窗口最底边 -->
+        <TextBlock Text="{DynamicResource TsPoweredBy}"
+                   FontSize="12"
+                   Foreground="#98A2AE"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,0,12" />
+    </Grid>
+</Page>

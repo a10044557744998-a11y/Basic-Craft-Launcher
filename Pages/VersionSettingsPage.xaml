@@ -1,0 +1,824 @@
+<Page x:Class="BCL.Page.VersionSettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ctrl="clr-namespace:BCL.Controls"
+      mc:Ignorable="d"
+      d:DesignHeight="560" d:DesignWidth="900"
+      Title="{DynamicResource VerSetTitle}"
+      Background="Transparent">
+
+    <Page.Resources>
+
+        <!-- ===== 侧边栏条目：与「更多」界面统一 ===== -->
+        <Style x:Key="SideItem" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Foreground" Value="#374151" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Brd" CornerRadius="8" Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#E8F2FE" />
+                                <Setter Property="Foreground" Value="#1976D2" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 卡片 ===== -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#0F172A" BlurRadius="10" ShadowDepth="1"
+                                      Direction="270" Opacity="0.06" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="Margin" Value="2,0,0,14" />
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#374151" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#374151" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- ===== 返回按钮 ===== -->
+        <Style x:Key="BackButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{DynamicResource ThemeCardBg}" BorderBrush="#1976D2" BorderThickness="1" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource ThemeAccent}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E8F2FE" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D6EAFE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 操作按钮：纯自定义模板 ===== -->
+        <Style x:Key="ActionButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#1976D2" />
+            <Setter Property="BorderBrush" Value="#BBDEFB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Brd"
+                                CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#E8F2FE" />
+                                <Setter TargetName="Brd" Property="BorderBrush" Value="#1976D2" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#D6EAFE" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 输入框：自定义模板 ===== -->
+        <Style x:Key="AnimatedTextBox" TargetType="TextBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                CornerRadius="7"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#1976D2" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#93C5FD" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== 下拉框：自定义模板（替掉系统复古样式） ===== -->
+        <Style x:Key="AnimatedCombo" TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="320" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"
+                                          Width="Auto" Height="Auto"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Bd"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch"
+                                                Background="{DynamicResource ThemeCardBg}"
+                                                CornerRadius="7"
+                                                BorderBrush="{DynamicResource ThemeBorder}"
+                                                BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="26" />
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0"
+                                                                  Margin="10,0,0,0"
+                                                                  VerticalAlignment="Center"
+                                                                  HorizontalAlignment="Left"
+                                                                  Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}" />
+                                                <Path Grid.Column="1"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Data="M 0 0 L 4 4 L 8 0"
+                                                      Stroke="#6B7280"
+                                                      StrokeThickness="1.6" />
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#93C5FD" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Placement="Bottom"
+                                   PopupAnimation="Fade"
+                                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Background="{DynamicResource ThemeCardBg}"
+                                        CornerRadius="7"
+                                        BorderBrush="{DynamicResource ThemeBorder}"
+                                        BorderThickness="1"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="260"
+                                        Margin="0,3,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#0F172A" BlurRadius="12" ShadowDepth="2"
+                                                          Direction="270" Opacity="0.15" />
+                                    </Border.Effect>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel IsItemsHost="True" Margin="3" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AnimatedComboItem" TargetType="ComboBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" CornerRadius="5" Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E8F2FE" />
+                                <Setter Property="Foreground" Value="#1976D2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Page.Resources>
+
+    <Grid x:Name="RootGrid" Margin="16,12,16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= 顶部：返回 + 标题 ================= -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" x:Name="BtnBack"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource RoundBackButton}"
+                    ToolTip="{DynamicResource VerSetBack}"
+                    Click="BtnBack_Click" />
+
+            <TextBlock Grid.Column="1" x:Name="TbPageTitle"
+                       FontSize="18" FontWeight="SemiBold"
+                       Foreground="{DynamicResource ThemeTextPrimary}"
+                       VerticalAlignment="Center"
+                       Margin="14,0,0,0"
+                       TextTrimming="CharacterEllipsis" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="176" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ================= 左侧边栏 ================= -->
+            <Border Grid.Column="0" x:Name="MenuBorder"
+                    Background="{DynamicResource ThemeCardBg}" CornerRadius="10" Padding="8"
+                    BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect Color="#0F172A" BlurRadius="10" ShadowDepth="1"
+                                      Direction="270" Opacity="0.05" />
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="6,4,6,10">
+                        <TextBlock x:Name="TbSideVersion"
+                                   FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ThemeTextPrimary}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}" />
+                        <TextBlock x:Name="TbSideLoader"
+                                   FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                   Margin="0,3,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Border Height="1" Background="#EEF2F7" Margin="0,10,0,4" />
+                    </StackPanel>
+
+                    <ListBox Grid.Row="1" x:Name="NavList" SelectedIndex="0"
+                             Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="NavList_SelectionChanged">
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="cube" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavGame}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="gear" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavSettings}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="puzzle" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavMods}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="image" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavResourcePacks}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="sun" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavShaderPacks}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem Style="{StaticResource SideItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <ctrl:Icon Kind="folderOpen" Size="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource VerSetNavSaves}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+
+                    <Button Grid.Row="2" x:Name="BtnOpenVersionFolder"
+                            Content="{DynamicResource VerSetOpenFolder}"
+                            Style="{StaticResource ActionButton}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,8,0,0"
+                            Click="BtnOpenVersionFolder_Click" />
+                </Grid>
+            </Border>
+
+            <!-- ================= 右侧内容区 ================= -->
+            <Grid Grid.Column="1" Margin="16,0,0,0">
+
+                <!-- ===== 游戏 ===== -->
+                <ScrollViewer x:Name="PanelGame" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource VerSetNavGame}" Style="{StaticResource PageTitle}" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Width="64" Height="64"
+                                        CornerRadius="10"
+                                        Background="#EFF6FF"
+                                        BorderBrush="#BFDBFE" BorderThickness="1"
+                                        ClipToBounds="True"
+                                        VerticalAlignment="Top">
+                                    <!-- ★ 版本分类图标：与「选择版本」页一致（正式版=草方块 / 预览版=命令方块 /
+                                         远古版=圆石 / 愚人节版=金块），由 FillVersionHeader 用 McVersionClassifier
+                                         加载，不再显示静态 🎮 -->
+                                    <Image x:Name="ImgVersionIcon"
+                                           Width="44" Height="44"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Stretch="Uniform" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TbVersionName"
+                                               FontSize="20" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ThemeTextPrimary}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock x:Name="TbVersionLoader"
+                                               FontSize="12" Foreground="{DynamicResource ThemeAccent}"
+                                               Margin="0,4,0,0" />
+                                    <TextBlock x:Name="TbVersionPath"
+                                               FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                               Margin="0,4,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource VerSetPersonalize}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+
+                                <TextBlock Text="{DynamicResource VerSetVersionName}" Style="{StaticResource RowLabel}"
+                                           Margin="0,0,0,6" />
+                                <TextBox x:Name="TbRename"
+                                         Style="{StaticResource AnimatedTextBox}"
+                                         Width="320" Height="30"
+                                         HorizontalAlignment="Left" />
+
+                                <TextBlock Text="{DynamicResource VerSetVersionDesc}" Style="{StaticResource RowLabel}"
+                                           Margin="0,12,0,6" />
+                                <TextBox x:Name="TbDescribe"
+                                         Style="{StaticResource AnimatedTextBox}"
+                                         Width="320" Height="30"
+                                         HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource VerSetShortcuts}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource VerSetVersionFolder}"
+                                            Style="{StaticResource ActionButton}"
+                                            Click="BtnOpenVersionFolder_Click" />
+                                    <Button Content="{DynamicResource VerSetSavesFolder}"
+                                            Style="{StaticResource ActionButton}"
+                                            Click="BtnOpenSavesFolder_Click" />
+                                    <Button Content="{DynamicResource VerSetModsFolder}"
+                                            Style="{StaticResource ActionButton}"
+                                            Click="BtnOpenModsFolder_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource VerSetAdvanced}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+                                <WrapPanel>
+                                    <Button x:Name="BtnExportLaunchScript"
+                                            Content="{DynamicResource VerSetExportScript}"
+                                            Style="{StaticResource ActionButton}"
+                                            Click="BtnExportLaunchScript_Click" />
+                                    <Button x:Name="BtnRepairFiles"
+                                            Content="{DynamicResource VerSetRepairFiles}"
+                                            Style="{StaticResource ActionButton}"
+                                            Click="BtnRepairFiles_Click" />
+                                    <Button x:Name="BtnDeleteVersion"
+                                            Content="{DynamicResource VerSetDeleteVersion}"
+                                            Style="{StaticResource ActionButton}"
+                                            Foreground="#DC2626"
+                                            BorderBrush="#FECACA"
+                                            Click="BtnDeleteVersion_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== 设置 ===== -->
+                <ScrollViewer x:Name="PanelSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource VerSetNavSettings}" Style="{StaticResource PageTitle}" />
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetGameLaunchOptions}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetVersionIsolation}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Column="1" x:Name="CbIsolation"
+                                              Style="{StaticResource AnimatedCombo}"
+                                              ItemContainerStyle="{StaticResource AnimatedComboItem}"
+                                              Width="320" Height="32" HorizontalAlignment="Left"
+                                              SelectionChanged="LaunchSetting_Changed" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetWindowTitle}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <TextBox Grid.Column="1" x:Name="TbWindowTitle"
+                                             Style="{StaticResource AnimatedTextBox}"
+                                             Width="320" Height="32" HorizontalAlignment="Left"
+                                             TextChanged="WindowTitle_Changed" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetLauncherVisibility}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Column="1" x:Name="CbVisibility"
+                                              Style="{StaticResource AnimatedCombo}"
+                                              ItemContainerStyle="{StaticResource AnimatedComboItem}"
+                                              Width="320" Height="32" HorizontalAlignment="Left"
+                                              SelectionChanged="LaunchSetting_Changed" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetProcessPriority}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Column="1" x:Name="CbPriority"
+                                              Style="{StaticResource AnimatedCombo}"
+                                              ItemContainerStyle="{StaticResource AnimatedComboItem}"
+                                              Width="320" Height="32" HorizontalAlignment="Left"
+                                              SelectionChanged="LaunchSetting_Changed" />
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetGameWindowSize}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <ComboBox Grid.Column="1" x:Name="CbWindowSize"
+                                              Style="{StaticResource AnimatedCombo}"
+                                              ItemContainerStyle="{StaticResource AnimatedComboItem}"
+                                              Width="320" Height="32" HorizontalAlignment="Left"
+                                              SelectionChanged="LaunchSetting_Changed" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource SetMemory}" Style="{StaticResource CardTitle}" />
+                    </StackPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource SetMaxMemory}"
+                                               Style="{StaticResource RowLabel}" />
+                                    <Slider Grid.Column="1" x:Name="SldMemory"
+                                            Minimum="512" Maximum="32768"
+                                            TickFrequency="512" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="Memory_Changed" />
+                                    <TextBlock Grid.Column="2" x:Name="TbMemoryValue"
+                                               FontSize="13" Foreground="{DynamicResource ThemeTextPrimary}"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,0,0" MinWidth="80" />
+                                </Grid>
+
+                                <TextBlock FontSize="11" Foreground="{DynamicResource ThemeTextSecondary}"
+                                           TextWrapping="Wrap" Margin="0,10,0,0"
+                                           Text="{DynamicResource VerSetSettingsTip}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== 模组 ===== -->
+                <Grid x:Name="PanelMods" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource VerSetNavMods}"
+                                   Style="{StaticResource PageTitle}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button x:Name="BtnModsRefresh"
+                                    Content="{DynamicResource VerSetRefresh}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnModsRefresh_Click" />
+                            <Button Content="{DynamicResource VerSetModsFolder}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnOpenModsFolder_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource ThemeCardBg}" CornerRadius="8"
+                                BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1"
+                                Padding="10,0" Height="34" Width="320"
+                                HorizontalAlignment="Left">
+                            <Grid>
+                                <TextBox x:Name="TbModSearch"
+                                         Background="Transparent" BorderThickness="0"
+                                         FontSize="13" Foreground="#111827"
+                                         VerticalContentAlignment="Center"
+                                         TextChanged="TbModSearch_TextChanged" />
+                                <TextBlock x:Name="TbModSearchPlaceholder"
+                                           Text="{DynamicResource VerSetModSearchHint}"
+                                           FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Grid.Column="1" x:Name="TbModCount"
+                                   Style="{StaticResource RowLabel}"
+                                   Margin="12,0,0,0" />
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ModListPanel" />
+                        </ScrollViewer>
+
+                        <TextBlock x:Name="TbModEmpty"
+                                   Text="{DynamicResource VerSetModEmpty}"
+                                   FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="Collapsed" />
+
+                        <ctrl:LoadingOverlay x:Name="ModsLoading" Panel.ZIndex="50" />
+                    </Grid>
+                </Grid>
+
+                <!-- ===== 资源包 ===== -->
+                <Grid x:Name="PanelResourcePacks" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource VerSetNavResourcePacks}"
+                                   Style="{StaticResource PageTitle}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="{DynamicResource VerSetRefresh}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnResourcePacksRefresh_Click" />
+                            <Button Content="{DynamicResource VerSetResourcePacksFolder}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnOpenResourcePacksFolder_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ResourcePackListPanel" />
+                        </ScrollViewer>
+                        <TextBlock x:Name="TbResourcePackEmpty"
+                                   Text="{DynamicResource VerSetPackEmpty}"
+                                   FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="Collapsed" />
+                    </Grid>
+                </Grid>
+
+                <!-- ===== 光影 ===== -->
+                <Grid x:Name="PanelShaderPacks" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource VerSetNavShaderPacks}"
+                                   Style="{StaticResource PageTitle}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="{DynamicResource VerSetRefresh}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnShaderPacksRefresh_Click" />
+                            <Button Content="{DynamicResource VerSetShaderPacksFolder}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnOpenShaderPacksFolder_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ShaderPackListPanel" />
+                        </ScrollViewer>
+                        <TextBlock x:Name="TbShaderPackEmpty"
+                                   Text="{DynamicResource VerSetPackEmpty}"
+                                   FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="Collapsed" />
+                    </Grid>
+                </Grid>
+
+                <!-- ===== 存档 ===== -->
+                <Grid x:Name="PanelSaves" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource VerSetNavSaves}"
+                                   Style="{StaticResource PageTitle}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="{DynamicResource VerSetRefresh}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnSavesRefresh_Click" />
+                            <Button Content="{DynamicResource VerSetSavesFolder}"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="BtnOpenSavesFolder_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SaveListPanel" />
+                        </ScrollViewer>
+                        <TextBlock x:Name="TbSaveEmpty"
+                                   Text="{DynamicResource VerSetSaveEmpty}"
+                                   FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="Collapsed" />
+                    </Grid>
+                </Grid>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

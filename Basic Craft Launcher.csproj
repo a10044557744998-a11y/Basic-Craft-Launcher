@@ -1,0 +1,98 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <WindowsSdkPackageVersion>10.0.19041.41</WindowsSdkPackageVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Resources\launcher_icon.ico</ApplicationIcon>
+    <SignAssembly>False</SignAssembly>
+    <Authors>Qingqing</Authors>
+    <Product>Basic Craft Launcher</Product>
+    <Copyright>Qingqing</Copyright>
+    <!-- 文件/程序集版本：与 AppConfig.AppVersion 同步（关于页显示用 AppVersion）。 -->
+    <Version>1.0.1</Version>
+    <UseWindowsForms>False</UseWindowsForms>
+    <AssemblyName>Basic Craft Launcher</AssemblyName>
+    <RootNamespace>BCL</RootNamespace>
+    <AssemblyTitle>Basic Craft Launcher</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\launcher_icon.png" />
+    <None Remove="Resources\Shiyuan.png" />
+
+    <!-- 启动器界面字体（官网同款 阿里妈妈方圆体 VF）。
+         以 Resource 嵌入，运行时用 new FontFamily(ttf 的 pack URI, "./#AlimamaFangYuanTi") 引用；
+         族名必须写 ttf 内部的真实族名（en-US: AlimamaFangYuanTi / zh-CN: 阿里妈妈方圆体 VF），
+         写别的名字（如 "Basic Craft Launcher Sans"）WPF 匹配不到会静默回落系统字体。 -->
+    <Resource Include="Resources\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <!-- 联机核心（陶瓦 terracotta.exe，约 9 MB）不再随包分发。
+       用户进「联机」页时由 TerracottaDownloader 从 GitHub Release 拉取到
+       <应用目录>\libs\terracotta\ —— 这里刻意不复制，安装包不必白带 9 MB。 -->
+  <ItemGroup>
+    <Content Include="libs\**\*" Exclude="libs\terracotta\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- 命名空间整理：模块间互相引用免写 using（重构后全项目可互相解析） -->
+  <ItemGroup>
+    <Using Include="BCL" />
+    <Using Include="BclLauncher_Core" />
+    <Using Include="BCL.Accounts" />
+    <Using Include="BCL.Multiplayer" />
+    <Using Include="BCL.Page" />
+    <Using Include="BCL.Controls" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\launcher_icon.png" />
+    <Resource Include="Resources\launcher_icon.ico" />
+    <Resource Include="Resources\Red_Glazed_Terracotta_JE1_BE1.png" />
+    <Resource Include="Resources\Diamond_Pickaxe.png" />
+    <Resource Include="Resources\Obsidian.png" />
+    <Resource Include="Resources\Qingqing.jpg" />
+    <Resource Include="Resources\Shiyuan.png" />
+    <!-- 原版游戏版本分类图标（正式版/预览版/远古版/愚人节版，取自 PCL2 同款方块图标） -->
+    <Resource Include="Resources\Versions\Grass_Block.png" />
+    <Resource Include="Resources\Versions\Impulse_Command_Block.png" />
+    <Resource Include="Resources\Versions\Cobblestone.png" />
+    <Resource Include="Resources\Versions\Block_of_Gold.png" />
+    <!-- 特别鸣谢头像：全部改为本地资源，运行时不联网（站点图标 + awa_Eric 的 SVG 头像） -->
+    <None Remove="Resources\Thanks\*.png" />
+    <None Remove="Resources\Thanks\*.svg" />
+    <Resource Include="Resources\Thanks\*.png" />
+    <Resource Include="Resources\Thanks\*.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HandyControl" Version="3.5.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.5-beta1" />
+    <PackageReference Include="SharpVectors" Version="1.8.6" />
+    <!-- TioUi.Avalonia 已移除：全源码零引用的死包（产物里 8.6MB 的 TioUi.dll） -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+</Project>

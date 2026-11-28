@@ -1,0 +1,192 @@
+<UserControl x:Class="BCL.Page.Sections.AboutSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:svgc="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="720">
+
+  <UserControl.Resources>
+  </UserControl.Resources>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource MpNavAbout}" Style="{StaticResource PageTitle}" />
+              <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource MpAboutTitle}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Qingqing.jpg" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                      <TextBlock Text="Qingqing" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpAboutDeveloperDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/launcher_icon.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                      <TextBlock Text="Basic Craft Launcher" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Name="TbAboutVersion" Text="v1.0.0" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource MpThanksTitle}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                  <!-- ★ Shiyuan：致谢卡片（静态卡片，无特效无边框线）。
+                       用与下方 awa/其他行 100% 相同的 PersonRow 结构（同 Margin 0,8,0,8、
+                       同 48px 头像列、同 40×40 圆形容器），仅多一层淡黄背景色 -->
+                    <Grid Style="{StaticResource PersonRow}" Background="#14FFF7E6">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="48" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Top">
+                          <Ellipse Fill="#E8F2FE" />
+                          <Image Source="/Resources/Shiyuan.png" Width="40" Height="40" Stretch="UniformToFill">
+                            <Image.Clip>
+                              <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                            </Image.Clip>
+                          </Image>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                          <TextBlock Text="Shiyuan" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                          <TextBlock Text="提供了AIToken和Key" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}"
+                                VerticalAlignment="Center" Click="BtnShiyuan_Click" />
+                      </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Top">
+                      <Ellipse Fill="#E8F2FE" />
+                      <svgc:SvgViewbox Source="/Resources/Thanks/awa_eric.svg" FrameworkElement.Width="40" FrameworkElement.Height="40" Viewbox.Stretch="UniformToFill">
+                        <UIElement.Clip>
+                          <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                        </UIElement.Clip>
+                      </svgc:SvgViewbox>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="awa_Eric" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksAwaEricDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpViewDoc}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnAwaEricDoc_Click" />
+                  </Grid>
+                  <!-- CurseForge：置于 Modrinth 之上。图标沿用本文件其余外链的 favicon.im 约定
+                       （CurseForge 站点根地址返回的是 HTML 页面，不能直接当图片用）。 -->
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/curseforge.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="CurseForge" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksCurseForgeDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnCurseForge_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/modrinth.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="Modrinth" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksModrinthDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnModrinth_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/fontawesome.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="Font Awesome" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksFontAwesomeDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnFontAwesome_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/doubao.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="豆包" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksCodeDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnDoubao_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/deepseek.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="DeepSeek" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksCodeDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnDeepSeek_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Red_Glazed_Terracotta_JE1_BE1.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="{DynamicResource MpThanksTerracottaName}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpThanksTerracottaDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnTerracotta_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="/Resources/Thanks/visualstudio.png" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="Visual Studio" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnVisualStudio_Click" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+    </ScrollViewer>
+</UserControl>

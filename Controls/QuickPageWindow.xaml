@@ -1,0 +1,23 @@
+<Window x:Class="BCL.Controls.QuickPageWindow"
+        FontFamily="{DynamicResource AppFont}"
+        FontWeight="{DynamicResource AppFontWeight}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource FloatSelectVersion}"
+        Width="940" Height="660"
+        MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ThemePageBg}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <!-- 背景固定 #F7FAFC（= 设置页 ApplyBackground 的 bgDefault），不调用 ApplyBackground：
+         它会把传入的 Grid 记进静态 _mainRootGrid，抢掉主窗口的背景引用。 -->
+    <Grid x:Name="RootGrid">
+        <!-- 页内的 PageTransitionHelper.FindParentFrame 会向上找到这个 Frame，
+             所以 VersionSelectPage ↔ VersionSettingsPage 的互相跳转照常工作。 -->
+        <Frame x:Name="HostFrame"
+               NavigationUIVisibility="Hidden"
+               Navigating="HostFrame_Navigating" />
+    </Grid>
+</Window>

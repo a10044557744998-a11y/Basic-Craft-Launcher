@@ -1,0 +1,197 @@
+<UserControl x:Class="BCL.Controls.LoadingOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800"
+             Visibility="Collapsed"
+             IsHitTestVisible="True"
+             Background="#59F1F5F9">
+
+    <UserControl.Resources>
+        <!-- ★ 重击版：旋转 -45° → +25°，垂直 -8 → +18，水平 -4 → +6 -->
+        <Storyboard x:Key="PickaxeSwing" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="PickaxeRotate"
+                             Storyboard.TargetProperty="Angle"
+                             From="-45" To="25" Duration="0:0:0.28"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="PickaxeY"
+                             Storyboard.TargetProperty="Y"
+                             From="-8" To="18" Duration="0:0:0.28"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="PickaxeX"
+                             Storyboard.TargetProperty="X"
+                             From="-4" To="6" Duration="0:0:0.28"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <Storyboard x:Key="BlockPulse" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="BlockScale"
+                             Storyboard.TargetProperty="ScaleX"
+                             From="1.0" To="1.05" Duration="0:0:1"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="BlockScale"
+                             Storyboard.TargetProperty="ScaleY"
+                             From="1.0" To="1.05" Duration="0:0:1"
+                             AutoReverse="True" RepeatBehavior="Forever">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <Storyboard x:Key="SparkFlash" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="Spark"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.2"
+                             AutoReverse="True" RepeatBehavior="Forever" />
+            <DoubleAnimation Storyboard.TargetName="SparkScale"
+                             Storyboard.TargetProperty="ScaleX"
+                             From="0.3" To="1.5" Duration="0:0:0.4"
+                             AutoReverse="True" RepeatBehavior="Forever" />
+            <DoubleAnimation Storyboard.TargetName="SparkScale"
+                             Storyboard.TargetProperty="ScaleY"
+                             From="0.3" To="1.5" Duration="0:0:0.4"
+                             AutoReverse="True" RepeatBehavior="Forever" />
+        </Storyboard>
+
+        <Storyboard x:Key="DotBounce" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="Dot1"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.2" AutoReverse="True" RepeatBehavior="Forever" />
+            <DoubleAnimation Storyboard.TargetName="Dot2"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.2" AutoReverse="True" RepeatBehavior="Forever"
+                             BeginTime="0:0:0.2" />
+            <DoubleAnimation Storyboard.TargetName="Dot3"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.2" AutoReverse="True" RepeatBehavior="Forever"
+                             BeginTime="0:0:0.4" />
+        </Storyboard>
+    </UserControl.Resources>
+
+    <Border x:Name="CardBorder"
+            Background="#F2FFFFFF"
+            CornerRadius="18"
+            Padding="40,32"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            BorderBrush="#33FFFFFF"
+            BorderThickness="1">
+        <Border.Effect>
+            <!-- ★ 黑影修复：原 25% 纯黑大光晕在浅色主题下很突兀，降到 10% 柔和化 -->
+            <DropShadowEffect Color="#000000" BlurRadius="24"
+                              ShadowDepth="0" Opacity="0.10" />
+        </Border.Effect>
+
+        <StackPanel>
+            <!-- ★ 动画区：160x160 -->
+            <Grid Width="160" Height="160" HorizontalAlignment="Center">
+
+                <!-- ① 方块（居中偏右下） -->
+                <Image x:Name="BlockImage"
+                       Width="80" Height="80"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Margin="24,24,0,0"
+                       Stretch="Uniform"
+                       Source="/Resources/Obsidian.png"
+                       Tag="LoadingIcon"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <ScaleTransform x:Name="BlockScale" ScaleX="1" ScaleY="1" />
+                    </Image.RenderTransform>
+                </Image>
+
+                <!-- ② 镐子（方块左上方，镐头朝右下） -->
+                <Image x:Name="PickaxeImage"
+                       Width="68" Height="68"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Top"
+                       Margin="16,8,0,0"
+                       Stretch="Uniform"
+                       Source="/Resources/Diamond_Pickaxe.png"
+                       Tag="LoadingIcon"
+                       RenderTransformOrigin="0.85,0.85">
+                    <Image.RenderTransform>
+                        <TransformGroup>
+                            <RotateTransform x:Name="PickaxeRotate" Angle="0" />
+                            <TranslateTransform x:Name="PickaxeX" X="0" />
+                            <TranslateTransform x:Name="PickaxeY" Y="0" />
+                        </TransformGroup>
+                    </Image.RenderTransform>
+                </Image>
+
+                <!-- ③ 火花（方块左上角边缘） -->
+                <Ellipse x:Name="Spark"
+                         Width="14" Height="14"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Margin="4,4,0,0"
+                         Fill="#4AE0C0"
+                         Opacity="0"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform x:Name="SparkScale" ScaleX="0.3" ScaleY="0.3" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Grid>
+
+            <TextBlock x:Name="LoadingText"
+                       Text="{DynamicResource CommonLoading}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource ThemeAccent}"
+                       HorizontalAlignment="Center"
+                       Margin="0,16,0,0"
+                       TextAlignment="Center" />
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,4,0,0">
+                <TextBlock x:Name="Dot1" Text="." FontSize="15" FontWeight="Bold"
+                           Foreground="{DynamicResource ThemeAccent}" Opacity="0" />
+                <TextBlock x:Name="Dot2" Text="." FontSize="15" FontWeight="Bold"
+                           Foreground="{DynamicResource ThemeAccent}" Opacity="0" />
+                <TextBlock x:Name="Dot3" Text="." FontSize="15" FontWeight="Bold"
+                           Foreground="{DynamicResource ThemeAccent}" Opacity="0" />
+            </StackPanel>
+
+            <Border Width="220" Height="6"
+                    Background="#E5E7EB"
+                    CornerRadius="3"
+                    Margin="0,20,0,0"
+                    HorizontalAlignment="Center"
+                    ClipToBounds="True">
+                <Border x:Name="ProgressFill"
+                        HorizontalAlignment="Left"
+                        Width="0"
+                        CornerRadius="3">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#1976D2" Offset="0" />
+                            <GradientStop Color="#4AE0C0" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

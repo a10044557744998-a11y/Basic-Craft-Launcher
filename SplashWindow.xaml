@@ -1,0 +1,17 @@
+<Window x:Class="BCL.SplashWindow"
+        FontFamily="{DynamicResource AppFont}"
+        FontWeight="{DynamicResource AppFontWeight}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="128" Height="128">
+    <Grid>
+        <Image Source="/Resources/launcher_icon.png"
+               Width="128" Height="128" />
+    </Grid>
+</Window>

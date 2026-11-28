@@ -1,0 +1,82 @@
+<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ctrl="clr-namespace:BCL.Controls"
+      x:Class="BCL.Multiplayer.TerracottaHostPage"
+      Title="TerracottaHost">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Button x:Name="BtnBack" Grid.Row="0" HorizontalAlignment="Left"
+                Style="{StaticResource RoundBackButton}"
+                ToolTip="{DynamicResource TcBack}" Margin="0 0 0 20" />
+        <StackPanel Grid.Row="1">
+            <TextBlock FontSize="22" FontWeight="SemiBold" Margin="0 0 0 16"
+                       Text="{DynamicResource ThTitle}" />
+
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="BtnCreateRoom" Width="140" Height="34"
+                        Content="{DynamicResource ThCreateRoom}" Margin="0 0 10 0" />
+                <Button x:Name="BtnStopRoom" Width="140" Height="34"
+                        Content="{DynamicResource ThStopRoom}"
+                        Background="#FFF0F0" Foreground="#D32F2F"
+                        BorderBrush="#F5B7B7" BorderThickness="1" />
+            </StackPanel>
+
+            <Border x:Name="TipBorder"
+                    Background="#FFF8E1"
+                    BorderBrush="#FFE082"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,10"
+                    Margin="0,14,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <ctrl:Icon x:Name="TipIcon" Kind="lightbulb" Size="16" IconBrush="#5D4037" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock x:Name="TipText"
+                               Text="{DynamicResource ThTipDefault}"
+                               FontSize="13" Foreground="#5D4037"
+                               TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0 14 0 0" VerticalAlignment="Center">
+                <TextBlock x:Name="TbRoomCode" FontSize="16" Foreground="#2b7bcc"
+                           VerticalAlignment="Center" />
+                <Button x:Name="BtnCopyRoomCode" Content="{DynamicResource ThCopy}"
+                        Width="60" Height="28" Margin="12,0,0,0"
+                        Padding="0" Background="#E8F2FB" Foreground="{DynamicResource ThemeAccent}"
+                        BorderBrush="#B3D9F5" BorderThickness="1"
+                        Visibility="Collapsed"
+                        Click="BtnCopyRoomCode_Click" />
+                <TextBlock x:Name="TbCopyTip" FontSize="12" Foreground="#4CAF50"
+                           VerticalAlignment="Center" Margin="10,0,0,0"
+                           Opacity="0" />
+            </StackPanel>
+
+            <!-- ★ 旧版写死 #737373 深灰底 + #cccccc 浅灰字，浅色主题下是一整条突兀灰带；改为跟随主题 -->
+            <Border Background="{DynamicResource ThemePageBg}" BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0 10 0 0">
+                <TextBlock x:Name="TbHostStatus" FontSize="13" Foreground="{DynamicResource ThemeTextSecondary}"
+                           Text="{DynamicResource TcStatusIdle}" />
+            </Border>
+
+            <!-- 已加入玩家 -->
+            <Border Background="{DynamicResource ThemeCardBg}"
+                    BorderBrush="{DynamicResource ThemeBorder}" BorderThickness="1"
+                    CornerRadius="8" Padding="12,10" Margin="0 10 0 0">
+                <StackPanel>
+                    <TextBlock x:Name="TbPlayersTitle"
+                               FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource ThemeTextPrimary}"
+                               Text="{DynamicResource ThPlayers}" />
+                    <WrapPanel x:Name="PlayersPanel" Margin="0 8 0 0" />
+                    <TextBlock x:Name="TbPlayersEmpty"
+                               FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}"
+                               Margin="0 8 0 0"
+                               Text="{DynamicResource ThPlayersEmpty}"
+                               Visibility="Visible" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>

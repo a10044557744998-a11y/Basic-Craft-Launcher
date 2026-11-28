@@ -1,0 +1,65 @@
+<UserControl x:Class="BCL.Page.Sections.FeedbackSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:BCL.Controls"
+             xmlns:svgc="clr-namespace:SharpVectors.Converters;assembly=SharpVectors.Converters.Wpf"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="720">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource MpNavFeedback}" Style="{StaticResource PageTitle}" />
+              <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource MpFeedbackContact}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                  <TextBlock Style="{StaticResource BodyText}" Margin="0,0,0,10" Text="{DynamicResource MpFeedbackIntro}" />
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Top">
+                      <Ellipse Fill="#E8F2FE" />
+                      <TextBlock Text="@" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource ThemeAccent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="{DynamicResource MpFeedbackEmail}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="3915488588@qq.com" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpFeedbackSendEmail}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnFeedbackEmail_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="https://favicon.im/github.com?size=128" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="GitHub Issues" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpFeedbackGithubDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpOpenLink}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnFeedbackGithub_Click" />
+                  </Grid>
+                  <Grid Style="{StaticResource PersonRow}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="48" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ctrl:AvatarImage Grid.Column="0" Size="40" HorizontalAlignment="Left" VerticalAlignment="Top" Source="https://favicon.im/im.qq.com?size=128" />
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <TextBlock Text="{DynamicResource MpFeedbackQQ}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeTextPrimary}" />
+                      <TextBlock Text="{DynamicResource MpFeedbackQQDesc}" FontSize="12" Foreground="{DynamicResource ThemeTextSecondary}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{DynamicResource MpFeedbackCopyQQ}" Style="{StaticResource ActionButton}" VerticalAlignment="Center" Click="BtnFeedbackQQ_Click" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+    </ScrollViewer>
+</UserControl>

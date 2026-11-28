@@ -1,0 +1,22 @@
+# 构建产物
+bin/
+obj/
+publish/
+publish_tmp/
+publish-x86/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# 日志 / 临时
+*.log
+*.tmp
+
+# 第三方联机核心不放进仓库（运行时会自行下载）
+libs/terracotta/
+
+# NuGet
+packages/

@@ -1,0 +1,170 @@
+<Window x:Class="BCL.Accounts.OfflineAccountDialog"
+        FontFamily="{DynamicResource AppFont}"
+        FontWeight="{DynamicResource AppFontWeight}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource OfflineDialogTitle}"
+        Height="240" Width="380"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        Background="White">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="16" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="DialogShadow" Color="#000000" Opacity="0.22" BlurRadius="24" ShadowDepth="0" />
+
+        <Style x:Key="TitleBarClose" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#1976D2" />
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Brd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#E81123" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Brd" Property="Background" Value="#C50F1F" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Storyboard x:Key="DialogShowAnim">
+            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleX"
+                             From="0.96" To="1.0" Duration="0:0:0.20">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleY"
+                             From="0.96" To="1.0" Duration="0:0:0.20">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="DialogRoot" Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.16">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <Storyboard x:Key="DialogHideAnim">
+            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleX"
+                             From="1.0" To="0.96" Duration="0:0:0.16">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleY"
+                             From="1.0" To="0.96" Duration="0:0:0.16">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="DialogRoot" Storyboard.TargetProperty="Opacity"
+                             From="1" To="0" Duration="0:0:0.14">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseIn" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Window.Resources>
+
+    <Grid Background="Transparent">
+        <Border x:Name="DialogRoot"
+                CornerRadius="18"
+                Background="{DynamicResource ThemeCardBg}"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1.5"
+                Effect="{StaticResource DialogShadow}"
+                Opacity="0"
+                RenderTransformOrigin="0.5,0">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="DialogScale" ScaleX="0.96" ScaleY="0.96" />
+            </Border.RenderTransform>
+
+            <Grid>
+                <Grid x:Name="RootGrid" Background="{DynamicResource ThemePageBg}" />
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="36" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Background="{DynamicResource ThemeCardBg}" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource OfflineDialogTitle}"
+                                   VerticalAlignment="Center" Margin="16,0"
+                                   FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ThemeAccent}" />
+                        <!-- ✕(U+2715) 不在 Microsoft YaHei UI / Segoe UI 中，
+                             会回退到 Segoe UI Symbol，与旁边的中文字体不一致 → 改矢量描边 -->
+                        <Button Grid.Column="1"
+                                Style="{StaticResource TitleBarClose}"
+                                Click="CancelButton_Click">
+                            <Path Data="M0,0 L10,10 M10,0 L0,10"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5" />
+                        </Button>
+                        <Border Grid.ColumnSpan="2" VerticalAlignment="Bottom" Height="1" Background="#B3E5FC" />
+                    </Grid>
+
+                    <Border Grid.Row="1"
+                            Background="#B8FFFFFF"
+                            CornerRadius="0,0,18,18"
+                            Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource OfflinePlayerName}" FontSize="13" Foreground="#444444" />
+                            <TextBox x:Name="PlayerNameBox" Height="36" Margin="0,6,0,0"
+                                     BorderBrush="#D0D7DD" BorderThickness="1"
+                                     VerticalContentAlignment="Center" Padding="10,0" Background="White"
+                                     TextChanged="PlayerNameBox_TextChanged" />
+
+                            <TextBlock x:Name="WarningText"
+                                       Text="{DynamicResource OfflineWarningText}"
+                                       Foreground="#E53935" FontSize="11" Margin="0,10,0,0"
+                                       Visibility="Collapsed" TextWrapping="Wrap" />
+
+                            <TextBlock Text="{DynamicResource OfflineSkinModel}" FontSize="13" Foreground="#444444" Margin="0,14,0,0" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SteveRadio" Content="Steve" IsChecked="True" FontSize="12" />
+                                <RadioButton x:Name="AlexRadio" Content="Alex" FontSize="12" Margin="18,0,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                <Button Content="{DynamicResource AccountDialogOk}" Width="78" Height="36" Margin="0,0,10,0"
+                                        Background="{DynamicResource ThemeCardBg}" BorderBrush="#1976D2" BorderThickness="1"
+                                        Foreground="{DynamicResource ThemeAccent}" Click="OkButton_Click" />
+                                <Button Content="{DynamicResource AccountDialogCancel}" Width="78" Height="36"
+                                        Background="#F0F4F8" BorderBrush="#D0D7DD" BorderThickness="1"
+                                        Foreground="#666666" Click="CancelButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
