@@ -42,14 +42,16 @@ public static class CoreFileChecker
         var resolved = VersionChain.Resolve(gameRoot, version);
 
         // ---- 客户端 jar ----
-        if (!File.Exists(resolved.ClientJarPath) || new FileInfo(resolved.ClientJarPath).Length == 0)
+        // ★ 只判"文件在不在"会把断网留下的半截 jar 当成已下载，那个版本从此永远起不来。
+        //   这里用"大小对不上就重下"，新下载的文件再对 SHA1 —— 低成本，（几乎）零误杀。
+        if (!IsFileIntact(resolved.ClientJarPath, resolved.ClientJarSize))
         {
             progress?.Report($"下载 {version}.jar");
-            await DownloadFileAsync(resolved.ClientJarUrl, resolved.ClientJarPath, ct);
+            await DownloadFileAsync(resolved.ClientJarUrl, resolved.ClientJarPath, ct, resolved.ClientJarSha1);
         }
 
         // ---- libraries（jar + natives）----
-        var libJobs = new List<(string Url, string Path)>();
+        var libJobs = new List<(string Url, string Path, string Sha1, long Size)>();
         var nativesJobs = new List<(string Url, string ExtractTo)>();
 
         foreach (var lib in resolved.Libraries)
@@ -57,9 +59,11 @@ public static class CoreFileChecker
             string? artifact = lib["downloads"]?["artifact"]?["path"]?.ToString();
             if (!string.IsNullOrEmpty(artifact))
             {
+                long size = lib["downloads"]?["artifact"]?["size"]?.ToObject<long?>() ?? 0;
                 string local = Path.Combine(gameRoot, "libraries", artifact.Replace('/', Path.DirectorySeparatorChar));
-                if (!File.Exists(local))
-                    libJobs.Add(($"https://libraries.minecraft.net/{artifact}", local));
+                if (!IsFileIntact(local, size))
+                    libJobs.Add(($"https://libraries.minecraft.net/{artifact}", local,
+                        lib["downloads"]?["artifact"]?["sha1"]?.ToString() ?? "", size));
             }
 
             // natives：按当前 OS 的 classifier 下载并解压到版本 natives 目录
@@ -71,9 +75,11 @@ public static class CoreFileChecker
                 string? nPath = natives["path"]?.ToString();
                 if (!string.IsNullOrEmpty(nPath))
                 {
+                    long nSize = natives["size"]?.ToObject<long?>() ?? 0;
                     string local = Path.Combine(gameRoot, "libraries", nPath.Replace('/', Path.DirectorySeparatorChar));
-                    if (!File.Exists(local))
-                        libJobs.Add(($"https://libraries.minecraft.net/{nPath}", local));
+                    if (!IsFileIntact(local, nSize))
+                        libJobs.Add(($"https://libraries.minecraft.net/{nPath}", local,
+                            natives["sha1"]?.ToString() ?? "", nSize));
                     nativesJobs.Add((nPath, Path.Combine(versionDir, $"{version}-natives")));
                 }
             }
@@ -109,17 +115,17 @@ public static class CoreFileChecker
         if (!string.IsNullOrEmpty(resolved.AssetIndexUrl))
         {
             string indexPath = Path.Combine(assetsRoot, "indexes", $"{resolved.AssetIndexId}.json");
-            if (!File.Exists(indexPath))
+            if (!IsFileIntact(indexPath, resolved.AssetIndexSize))
             {
                 progress?.Report("下载资产索引");
-                await DownloadFileAsync(resolved.AssetIndexUrl, indexPath, ct);
+                await DownloadFileAsync(resolved.AssetIndexUrl, indexPath, ct, resolved.AssetIndexSha1);
             }
 
             var index = JObject.Parse(await File.ReadAllTextAsync(indexPath, ct));
             var objects = index["objects"] as JObject;
             if (objects != null)
             {
-                var jobs = new List<(string Url, string Path)>();
+                var jobs = new List<(string Url, string Path, string Sha1, long Size)>();
                 foreach (var kv in objects.Properties())
                 {
                     string hash = kv.Value["hash"]?.ToString() ?? "";
@@ -128,8 +134,9 @@ public static class CoreFileChecker
 
                     string sub = hash[..2];
                     string local = Path.Combine(assetsRoot, "objects", sub, hash);
-                    if (!File.Exists(local))
-                        jobs.Add(($"https://resources.download.minecraft.net/{sub}/{hash}", local));
+                    // 资产路径本身就是哈希，所以"大小不符"就能判定残缺（不必每次全量算 SHA1）
+                    if (!IsFileIntact(local, size))
+                        jobs.Add(($"https://resources.download.minecraft.net/{sub}/{hash}", local, hash, size));
                 }
 
                 await DownloadParallel(jobs, progress, $"assets ({jobs.Count})", ct);
@@ -140,7 +147,7 @@ public static class CoreFileChecker
     }
 
     /// <summary>带镜像回退的并发下载。</summary>
-    private static async Task DownloadParallel(List<(string Url, string Path)> jobs,
+    private static async Task DownloadParallel(List<(string Url, string Path, string Sha1, long Size)> jobs,
         IProgress<string>? progress, string label, CancellationToken ct)
     {
         if (jobs.Count == 0) return;
@@ -151,7 +158,7 @@ public static class CoreFileChecker
             await Gate.WaitAsync(ct);
             try
             {
-                await DownloadFileWithMirrorAsync(job.Url, job.Path, ct);
+                await DownloadFileWithMirrorAsync(job.Url, job.Path, ct, job.Sha1, job.Size);
                 int d = Interlocked.Increment(ref done);
                 if (d % 10 == 0 || d == jobs.Count)
                     progress?.Report($"{label}: {d}/{jobs.Count}");
@@ -166,13 +173,14 @@ public static class CoreFileChecker
     }
 
     /// <summary>官方源优先，失败自动换 BMCLAPI 镜像（libraries / assets 均支持）。</summary>
-    private static async Task DownloadFileWithMirrorAsync(string url, string path, CancellationToken ct)
+    private static async Task DownloadFileWithMirrorAsync(string url, string path,
+        CancellationToken ct, string? expectedSha1 = null, long expectedSize = 0)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         try
         {
-            await DownloadFileAsync(url, path, ct);
+            await DownloadFileAsync(url, path, ct, expectedSha1, expectedSize);
             return;
         }
         catch
@@ -184,20 +192,66 @@ public static class CoreFileChecker
                 mirror = url.Replace("https://resources.download.minecraft.net", "https://bmclapi2.bangbang93.com/assets");
 
             if (mirror != null)
-                await DownloadFileAsync(mirror, path, ct);
+                await DownloadFileAsync(mirror, path, ct, expectedSha1, expectedSize);
         }
     }
 
-    private static async Task DownloadFileAsync(string url, string path, CancellationToken ct)
+    /// <summary>
+    /// 下载到 <c>*.part</c>，校验通过后再改名落盘。
+    /// ★ 直接往目标文件写，断网就会留下半截文件；下次启动只看"存在"直接跳过 —— 那个版本从此永远坏。
+    /// </summary>
+    private static async Task DownloadFileAsync(string url, string path, CancellationToken ct,
+        string? expectedSha1 = null, long expectedSize = 0)
     {
         using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
         if (!resp.IsSuccessStatusCode)
             throw new Exception($"HTTP {(int)resp.StatusCode}: {url}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        await using var src = await resp.Content.ReadAsStreamAsync(ct);
-        await using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 131072);
-        await src.CopyToAsync(fs, 131072, ct);
+
+        string partPath = path + ".part";
+        try
+        {
+            await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+            await using (var fs = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 131072))
+            {
+                await src.CopyToAsync(fs, 131072, ct);
+            }
+
+            long actualSize = new FileInfo(partPath).Length;
+            if (expectedSize > 0 && actualSize != expectedSize)
+                throw new Exception($"大小不符（期望 {expectedSize}，实际 {actualSize}）：{url}");
+
+            if (!string.IsNullOrEmpty(expectedSha1))
+            {
+                string actual = ComputeSha1(partPath);
+                if (!string.Equals(actual, expectedSha1, StringComparison.OrdinalIgnoreCase))
+                    throw new Exception($"SHA1 不符（期望 {expectedSha1}，实际 {actual}）：{url}");
+            }
+
+            File.Move(partPath, path, overwrite: true);
+        }
+        catch
+        {
+            try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+            throw;
+        }
+    }
+
+    /// <summary>文件是否完整：存在、非空、且（已知大小时）大小一致。</summary>
+    private static bool IsFileIntact(string path, long expectedSize)
+    {
+        if (!File.Exists(path)) return false;
+        long actual = new FileInfo(path).Length;
+        if (actual == 0) return false;
+        return expectedSize <= 0 || actual == expectedSize;
+    }
+
+    private static string ComputeSha1(string path)
+    {
+        using var fs = File.OpenRead(path);
+        using var sha = System.Security.Cryptography.SHA1.Create();
+        return Convert.ToHexString(sha.ComputeHash(fs)).ToLowerInvariant();
     }
 
     private static JArray? FindExtractRules(List<JObject> libraries, string nativesPath)

@@ -11,7 +11,9 @@ namespace BclLauncher_Core
     /// </summary>
     public static class UpdateChecker
     {
-        public const string Repo = "a10044557744998-a11y/-BCL-";
+        // ★ 用改名后的正式仓库名。之前写的旧名 -BCL- 能工作全靠 GitHub 的改名重定向，
+        //   一旦重定向失效（仓库再改名/转移/新建同名仓库），更新检查与下载会全线断掉。
+        public const string Repo = "a10044557744998-a11y/Basic-Craft-Launcher";
 
         private static readonly HttpClient Http = CreateHttp();
 
@@ -31,6 +33,11 @@ namespace BclLauncher_Core
             public string Version { get; set; } = "";
             /// <summary>自动更新用的 zip 下载地址（可能为空 = 该版本只提供手动下载）。</summary>
             public string? ZipUrl { get; set; }
+            /// <summary>
+            /// GitHub 给该资产算好的 SHA256（形如 "sha256:abc…" 去掉前缀后的值）。
+            /// 接口没返回时为空 —— 此时更新包无法校验，只能在下载后做体积/结构检查。
+            /// </summary>
+            public string? ZipSha256 { get; set; }
             /// <summary>发布页地址。</summary>
             public string PageUrl { get; set; } = "";
 
@@ -67,6 +74,7 @@ namespace BclLauncher_Core
                 : $"https://github.com/{Repo}/releases";
 
             string? zipUrl = null;
+            string? zipSha256 = null;
             if (root.TryGetProperty("assets", out var assets) &&
                 assets.ValueKind == JsonValueKind.Array)
             {
@@ -78,6 +86,13 @@ namespace BclLauncher_Core
                         zipUrl = asset.TryGetProperty("browser_download_url", out var bdu)
                             ? bdu.GetString()
                             : null;
+                        // GitHub 从 2025 年起给每个资产算 SHA256，字段名 digest，值形如 "sha256:xxxx"
+                        if (asset.TryGetProperty("digest", out var dg))
+                        {
+                            string raw = dg.GetString() ?? "";
+                            if (raw.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                                zipSha256 = raw["sha256:".Length..].Trim().ToLowerInvariant();
+                        }
                         break;
                     }
                 }
@@ -88,6 +103,7 @@ namespace BclLauncher_Core
                 Tag = tag,
                 Version = version,
                 ZipUrl = zipUrl,
+                ZipSha256 = zipSha256,
                 PageUrl = pageUrl
             };
 

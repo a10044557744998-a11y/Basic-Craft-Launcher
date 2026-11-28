@@ -17,7 +17,11 @@ namespace BclLauncher_Core
         /// 执行更新：下载 zip → 解压 → 生成 bat → 关闭自己 → 覆盖 → 重启。
         /// </summary>
         /// <param name="silent">true = 静默模式（自动更新用）：失败只记日志，不弹对话框打断用户。</param>
-        public static async Task<bool> UpdateAsync(string zipUrl, bool silent = false)
+        /// <param name="expectedSha256">
+        /// GitHub Release 接口返回的该 zip 的 SHA256（可为空）。
+        /// 非空时必须完全匹配才允许覆盖安装 —— 这是防止更新包被换掉的唯一硬校验。
+        /// </param>
+        public static async Task<bool> UpdateAsync(string zipUrl, bool silent = false, string? expectedSha256 = null)
         {
             try
             {
@@ -69,6 +73,28 @@ namespace BclLauncher_Core
                                 FormatSize(received)));
                         }
                     }
+                }
+
+                // ★ 校验：接口给了 SHA256 就必须逐字节对上；没给至少确认是完整的 zip，
+                //   否则断网留下的半截文件会被当成更新包直接解压覆盖（旧版就是这么坏的）。
+                Report(100, LogTranslator.T("UpVerifying", "正在校验更新包..."));
+                if (!string.IsNullOrEmpty(expectedSha256))
+                {
+                    string actual = ComputeSha256(zipPath);
+                    if (!string.Equals(actual, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { File.Delete(zipPath); } catch { }
+                        throw new Exception(string.Format(
+                            LogTranslator.T("UpHashMismatch",
+                                "更新包校验失败（SHA256 不匹配）：期望 {0}，实际 {1}。已丢弃该文件。"),
+                            expectedSha256, actual));
+                    }
+                    BclLogger.Log("更新器：更新包 SHA256 校验通过");
+                }
+                using (var probe = ZipFile.OpenRead(zipPath))
+                {
+                    if (probe.Entries.Count == 0)
+                        throw new Exception(LogTranslator.T("UpEmptyZip", "更新包是空的，已中止更新。"));
                 }
 
                 // 2. 解压
@@ -138,6 +164,9 @@ if not errorlevel 1 (
 
 timeout /t 1 /nobreak >nul
 
+rem Backup the current exe: if the new build cannot start, rename the .bak back to roll back
+if exist ""{exeFull}"" copy /y ""{exeFull}"" ""{exeFull}.bak"" >nul
+
 rem Copy update files (overwrite)
 xcopy /y /e /q /i ""{srcDir}\*"" ""{dstDir}\""
 
@@ -149,6 +178,13 @@ timeout /t 2 /nobreak >nul
 rmdir /s /q ""{srcDir}""
 del ""%~f0""
 ";
+        }
+
+        private static string ComputeSha256(string path)
+        {
+            using var fs = File.OpenRead(path);
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(fs)).ToLowerInvariant();
         }
 
         private static void Report(double pct, string msg)

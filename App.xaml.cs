@@ -42,8 +42,28 @@ namespace BCL
             catch { }
         }
 
+        /// <summary>
+        /// 单实例锁：两个启动器同时跑会互相覆盖 bcl_config.json / account_cache.json，
+        /// 用户只看到"改完设置、重启又变回去"，完全查不出原因。
+        /// </summary>
+        private static Mutex? _singleInstanceMutex;
+
         protected override void OnStartup(StartupEventArgs e)
         {
+            bool isFirstInstance = true;
+            _singleInstanceMutex = new Mutex(true, @"Local\BCL_Launcher_SingleInstance", out isFirstInstance);
+            if (!isFirstInstance)
+            {
+                BclLogger.Warn("启动器已在运行：本次启动被拒（防止两个进程互相覆盖配置）");
+                MessageBox.Show(
+                    L("AppAlreadyRunningBody",
+                      "BCL 已经在运行了。\n\n同时开两个会互相覆盖配置和账号文件，请先关掉另一个窗口再开。"),
+                    L("AppAlreadyRunningTitle", "已经在运行"),
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
+
             DispatcherUnhandledException += (s, args) =>
             {
                 BclLogger.Error($"UI线程未处理异常：{args.Exception.Message}");
@@ -276,7 +296,7 @@ namespace BCL
                 if (autoInstall)
                 {
                     BclLogger.Log($"自动更新：发现 {info.Tag}，开始静默下载...");
-                    await BCLUpdater.UpdateAsync(info.ZipUrl, silent: true);
+                    await BCLUpdater.UpdateAsync(info.ZipUrl, silent: true, expectedSha256: info.ZipSha256);
                     // UpdateAsync 成功时会关闭本进程并由 bat 覆盖重启；
                     return;
                 }
@@ -297,7 +317,7 @@ namespace BCL
                 }
 
                 BclLogger.Log($"更新提醒：用户确认，开始更新 {info.Tag}");
-                await BCLUpdater.UpdateAsync(info.ZipUrl);
+                await BCLUpdater.UpdateAsync(info.ZipUrl, expectedSha256: info.ZipSha256);
             }
             catch (Exception ex)
             {

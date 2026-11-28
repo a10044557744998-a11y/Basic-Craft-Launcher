@@ -41,7 +41,7 @@ namespace BCL.Page.Sections
         private void BtnFeedbackGithub_Click(object sender, RoutedEventArgs e)
         {
             BclLogger.Log("更多：打开 GitHub Issues");
-            OpenUrl("https://github.com/a10044557744998-a11y/-BCL-/issues");
+            OpenUrl("https://github.com/a10044557744998-a11y/Basic-Craft-Launcher/issues");
         }
 
         private void BtnFeedbackQQ_Click(object sender, RoutedEventArgs e)

@@ -27,6 +27,8 @@ namespace BCL.Page.Sections
         internal MorePage? Host { get; set; }
         private string? _latestDownloadUrl;
         private string? _latestZipUrl;
+        /// <summary>该 zip 的 SHA256（GitHub 接口给的）；为空表示只能做结构检查。</summary>
+        private string? _latestZipSha256;
         private bool _checkingUpdate;
         private bool _updating;
 
@@ -111,6 +113,7 @@ if (Resources["MiniSparkFlash"] is Storyboard s3) s3.Stop(this);
                 else
                 {
                     _latestZipUrl = info.ZipUrl;
+                    _latestZipSha256 = info.ZipSha256;
                     _latestDownloadUrl = info.PageUrl;
 
                     BclLogger.Log($"更多：最新版本 {info.Tag}，当前 v{CURRENT_VERSION}，zip={_latestZipUrl}");
@@ -186,7 +189,7 @@ if (Resources["MiniSparkFlash"] is Storyboard s3) s3.Stop(this);
 
             BclLogger.Log("更多：开始自动更新");
 
-            bool ok = await BCLUpdater.UpdateAsync(_latestZipUrl);
+            bool ok = await BCLUpdater.UpdateAsync(_latestZipUrl, expectedSha256: _latestZipSha256);
 
             if (!ok)
             {

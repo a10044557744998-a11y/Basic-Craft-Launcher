@@ -10,10 +10,19 @@ namespace BCL.Multiplayer
     /// </summary>
     public static class TerracottaDownloader
     {
+        // ★ 仓库已改名为 Basic-Craft-Launcher，这里直接用正式名，不再依赖 GitHub 的改名重定向。
         private const string OriginalDownloadUrl =
-            "https://github.com/a10044557744998-a11y/-BCL-/releases/download/%E9%99%B6%E7%93%A6/terracotta.exe";
+            "https://github.com/a10044557744998-a11y/Basic-Craft-Launcher/releases/download/%E9%99%B6%E7%93%A6/terracotta.exe";
 
         private const string ProxyPrefix = "https://hk.gh-proxy.com/";
+
+        /// <summary>
+        /// 陶瓦 0.4.2 官方 exe 的 SHA256（取自 GitHub Release 资产里 GitHub 自己算的值）。
+        /// 下载完成后必须逐字节对上才允许落盘执行 —— 镜像站被投毒时这是唯一一道硬拦。
+        /// 上游换了新版本就把这个值一起换掉（发布页 asset 的 digest 字段）。
+        /// </summary>
+        private const string ExpectedSha256 =
+            "74c10568a7fea9c1d38cf8d2d4ca90baf1517f8e5a26c63d3349db70bc449796";
 
         public static readonly string TerracottaDir =
             Path.Combine(AppContext.BaseDirectory, @"libs\terracotta");
@@ -56,15 +65,16 @@ namespace BCL.Multiplayer
         }
 
         /// <summary>
-        /// 候选队列：[gh-proxy 加速, GitHub 直连]，任一失败自动切下一个。
+        /// 候选队列：[GitHub 官方直连, gh-proxy 加速]。
+        /// 官方排第一：镜像只是官方源连不上时的备胎，不能默认让第三方站决定用户机器上跑什么程序。
         /// （自建国内节点已于 2026-11 彻底下线，不再有第三级节点地址。）
         /// </summary>
         private static string[] BuildUrlChain()
         {
             return new[]
             {
-                ProxyPrefix + OriginalDownloadUrl,
                 OriginalDownloadUrl,
+                ProxyPrefix + OriginalDownloadUrl,
             };
         }
 
@@ -76,7 +86,7 @@ namespace BCL.Multiplayer
             {
                 Directory.CreateDirectory(TerracottaDir);
 
-                // 候选队列只有 [gh-proxy 加速, GitHub 直连] 两级
+                // 候选队列：[GitHub 官方直连, gh-proxy 加速] 两级
                 SetState(0, "正在连接下载服务器...", false);
 
                 string[] urls = BuildUrlChain();
@@ -170,6 +180,17 @@ namespace BCL.Multiplayer
                     }
                 }
 
+                // ★ 落盘前校验：SHA256 对不上就丢掉这个源的文件，绝不执行
+                string actual = ComputeSha256(tmpPath);
+                if (!string.Equals(actual, ExpectedSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    BclLogger.Error($"下载器：校验失败，丢弃该源文件（实际 {actual}）");
+                    Debug.WriteLine($"[dl] hash mismatch {actual}");
+                    try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+                    SetState(0, "下载文件校验失败，自动换源重试...", false);
+                    return false;
+                }
+
                 if (File.Exists(TerracottaExePath))
                     File.Delete(TerracottaExePath);
                 File.Move(tmpPath, TerracottaExePath);
@@ -183,6 +204,13 @@ namespace BCL.Multiplayer
                 try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
                 return false;
             }
+        }
+
+        private static string ComputeSha256(string path)
+        {
+            using var fs = File.OpenRead(path);
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(fs)).ToLowerInvariant();
         }
 
         private static void SetState(double pct, string msg, bool success)

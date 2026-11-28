@@ -17,6 +17,10 @@ public sealed class ResolvedVersion
     /// <summary>客户端 jar 下载地址 + 大小。</summary>
     public string ClientJarUrl { get; set; } = "";
     public long ClientJarSize { get; set; }
+    /// <summary>客户端 jar 的 SHA1（原版 json downloads.client.sha1），用于下载后校验。</summary>
+    public string ClientJarSha1 { get; set; } = "";
+    /// <summary>资产索引的 SHA1（原版 json assetIndex.sha1）。</summary>
+    public string AssetIndexSha1 { get; set; } = "";
     public string ClientJarPath { get; set; } = "";
     /// <summary>libraries：链上合并、按 OS rules 过滤后保留的库（子优先）。</summary>
     public List<JObject> Libraries { get; } = new();
@@ -115,8 +119,10 @@ public static class VersionChain
         resolved.AssetIndexId = baseJson["assetIndex"]?["id"]?.ToString() ?? version;
         resolved.AssetIndexUrl = baseJson["assetIndex"]?["url"]?.ToString() ?? "";
         resolved.AssetIndexSize = baseJson["assetIndex"]?["size"]?.ToObject<long?>() ?? 0;
+        resolved.AssetIndexSha1 = baseJson["assetIndex"]?["sha1"]?.ToString() ?? "";
         resolved.ClientJarUrl = baseJson["downloads"]?["client"]?["url"]?.ToString() ?? "";
         resolved.ClientJarSize = baseJson["downloads"]?["client"]?["size"]?.ToObject<long?>() ?? 0;
+        resolved.ClientJarSha1 = baseJson["downloads"]?["client"]?["sha1"]?.ToString() ?? "";
         resolved.ClientJarPath = Path.Combine(gameRoot, "versions", version, $"{version}.jar");
 
         return resolved;
@@ -124,17 +130,20 @@ public static class VersionChain
 
     private static bool IsAllowed(JObject lib, string osName)
     {
+        // 没有 rules = 该库无条件启用（Mojang 语义）
         if (lib["rules"] is not JArray rules) return true;
 
-        bool allowed = true;
+        // ★ 有 rules 时默认不放行，且**最后一条命中的规则生效**（Mojang 原版就是按顺序覆盖）。
+        //   旧版此处 allowed 默认 true 且首条命中就 break，实测在 Windows 上会多算进
+        //   Mac/Linux 专用库（如 java-objc-bridge），既白下几十兆又可能撞整合包。
+        //   与 DownloadPage 里的下载侧判定保持同一套语义（两边不一致时下载与启动会打架）。
+        bool allowed = false;
         foreach (var rule in rules)
         {
             string action = rule["action"]?.ToString() ?? "";
             string? ruleOs = rule["os"]?["name"]?.ToString();
-            bool osMatch = ruleOs == null || ruleOs == osName;
-
-            if (action == "allow" && osMatch) { allowed = true; break; }
-            if (action == "disallow" && osMatch) { allowed = false; break; }
+            if (ruleOs != null && ruleOs != osName) continue;
+            allowed = action == "allow";
         }
         return allowed;
     }
