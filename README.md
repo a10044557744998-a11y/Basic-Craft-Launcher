@@ -44,25 +44,25 @@
 
 ### 游戏设置
 
-<img width="1020" height="660" alt="游戏设置" src="screenshots/01-settings-game.png" />
+<img width="1020" height="660" alt="01-settings-game" src="https://github.com/user-attachments/assets/8445bc3f-5e94-44b7-b5fb-ec3b90a28c38" />
 
 启动选项一屏看全：版本隔离、游戏窗口标题、自定义信息、启动器可见性、进程优先级、窗口大小；下面是 Java 设置与内存分配。
 
 ### 个性化
 
-<img width="1020" height="660" alt="个性化" src="screenshots/02-personalize.png" />
+<img width="1020" height="660" alt="02-personalize" src="https://github.com/user-attachments/assets/b254517a-fe9e-4e88-ba05-182c49bb5550" />
 
 ### 联机 · 陶瓦
 
-<img width="1020" height="660" alt="联机" src="screenshots/03-multiplayer.png" />
+<img width="1020" height="660" alt="03-multiplayer" src="https://github.com/user-attachments/assets/d027df67-770e-466e-823d-4723acb9249a" />
 
 ### 更新
 
-<img width="1020" height="660" alt="更新" src="screenshots/04-update.png" />
+<img width="1020" height="660" alt="04-update" src="https://github.com/user-attachments/assets/1b7d9abf-3f97-4386-8071-7f6a55d4e356" />
 
 ### 鸣谢
 
-<img width="1020" height="660" alt="鸣谢" src="screenshots/05-thanks.png" />
+<img width="1020" height="660" alt="05-thanks" src="https://github.com/user-attachments/assets/badb2cc7-99b1-48cf-b58e-f56942fd2938" />
 
 ## 功能
 
